@@ -30,7 +30,7 @@ Status key: **DOC** = stated in official docs (URL given). **CLI** = from `kpass
 | serv tools can be mixed with function tools in one `tools` array | DOC | tools.md |
 | `response_format` combined with `serv_*` tools | CAPTURED | Works with `serv_prompt_guard` (p5) and `serv_shadow_agent` (p6) |
 | "If your balance cannot cover the request's estimated ceiling, SERV may reject it before billable inference begins." | DOC | tutorials/usage-and-billing.md |
-| Graph Sharding | Not used | Not mentioned on any page read. Never claim it |
+| Graph Sharding | See §6 | Documented only in the signed-in console (console.openserv.ai/graphs/docs) |
 
 ### Captured (Phase 1, 2026-11-12 21:40 UTC)
 
@@ -229,3 +229,33 @@ Session `pawlr-8cd86078-ee1`, 3 ticks, Dolphin screen on (demo mode), staged `in
 - tick 1: **pass** by `dolphin+serv` (Dolphin pass with a valid quote, then SERV pass), paid on-chain [`0x2d5159d7…527f`](https://testnet.kitescan.ai/tx/0x2d5159d75674bcb518b336f50358223b0456559c3d2d7d87b8ab1079c393527f).
 - tick 2: paid [`0x1d0cfea9…fe2b`](https://testnet.kitescan.ai/tx/0x1d0cfea96bb93ad469102778396048ba65bb30b52c4855468b51e8d34255fe2b), **fail** by code (4 sentences, allowed 1 to 3). PAUSED; tick 3 never paid.
 - Dispute of tick 2 sent to Reppo from the console: eval `cmwflzj3u000008jme38595rk`, `route: review`, score 77, decision accept, confidence low → **unsure**: the tick moved to human review and nothing more was paid.
+
+---
+
+## 6. Graph Sharding (OpenServ graphs)
+
+Source: the signed-in console page `console.openserv.ai/graphs/docs` and `console.openserv.ai/docs`, text pasted by Maris on 2026-12-14 (the pages redirect to sign-in for unauthenticated clients, and the public docs.openserv.ai has no graph pages). Status **DOC** below means "stated on that console page". Nothing here has been run yet.
+
+| Item | Status | Evidence |
+|---|---|---|
+| A graph is a system prompt split into typed steps: **agent** (writes text or structured data), **decision** (picks the next branch), **script** (runs code). Each step sees only the fields wired into it | DOC | graphs/docs §01 |
+| Graphs are **generated** from a pasted system prompt (up to 50,000 characters) in the console: Graphs → New graph → paste prompt → choose agent model → name → Generate. Generation runs in the background, "usually takes a few minutes" | DOC | §02. No API for creating graphs is documented, so Maris creates each graph in the console |
+| Agent steps use the graph's model, **`gpt-6-luna` by default**, or a model pinned to the step. Reasoning effort minimal / low / medium / high, default low. Only agent steps can call your tools | DOC | §01, §02 step 3 |
+| Decision steps **always run on Jev**, answer only with booleans and string enums, and are the only kind that picks a branch | DOC | §01. The Jev model ID is not given; the docs call it "Jev" |
+| Script steps run **generated JavaScript** in a sandbox: no network, no files, no imports; no model call, cost $0 | DOC | §01 |
+| A model or effort can be pinned on any step later "without regenerating" | DOC | §02 step 3 |
+| **Regenerate** gives the graph a new `gr_` id | DOC | §02 |
+| Call: same API key as SERV; **`POST /v1/responses`** with the graph's **`gr_` id as `model`** | DOC | §03. Base URL taken as the documented SERV base `https://inference-api.openserv.ai/v1` (§1); to be confirmed by the first probe |
+| **The run input goes in `instructions`. User messages are ignored** | DOC | §03 |
+| `stream: true` returns 400 | DOC | §03 |
+| Output schema: if the graph has one, every finished run follows it. Leave out `text.format`. A different schema on a **Custom** schema → 400 `output_schema_mismatch`; on an **Inferred** schema the sent schema is ignored | DOC | §03 |
+| Tools: an agent step can call app tools; the run pauses, the response has `function_call` items; resume with `function_call_output` items and `previous_response_id` | DOC | §03 |
+| Errors: 400 bad request, 400 output schema mismatch, 402 balance too low, 404 graph not found, 409 graph needs regenerating, 502 run failed; reason in `error.message` | DOC | §03 |
+| **Run ID**: returned in the **`x-openserv-request-id`** response header (also when resuming); the same id appears in the console URL when the run is opened | DOC | §04 Runs |
+| Per-step input, output and duration, run cost and failed step are shown in the console **Runs** panel | DOC | §04. **No API for reading a run's steps is documented.** Per-node cost/latency in Pawlr's verdicts can only come from the console or from fields the graph itself returns |
+| Branching is by decision **cases** (edges "on case X") | DOC | §01 example |
+| **Parallel branches: not documented.** The examples are linear chains with one decision fan-out | DOC (absence) | So Graph A is built **sequentially** (GRAPH-SHARDING.md §4, Graph A note) |
+| PromptGuard (`serv_prompt_guard`) inside graph steps: not documented | OPEN | Not relied on; the injection screen is an agent step |
+| Costs: agent and decision steps bill one model call each; scripts cost nothing. Simulate, replay and shadow runs are billed | DOC | §06, §04, §05 |
+| Simulate: 1 to 20 generated inputs × 1 to 50 repeats, max 200 runs | DOC | §04 |
+| Shadow / What-if replay / Doctor (step-level improvement tools) | DOC | §05. Not used by Pawlr yet |

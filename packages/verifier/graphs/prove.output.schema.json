@@ -1,0 +1,66 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "decided_by", "quote", "reason", "route", "steps_run", "checks", "numeric_mismatches", "claims", "claim_results"],
+  "properties": {
+    "verdict": { "type": "string", "enum": ["pass", "fail", "unsure"] },
+    "decided_by": { "type": "string", "enum": ["integrity_gate", "completion_check", "injection_screen", "numeric_check", "claim_verification", "relevance_ruling", "reconcile"] },
+    "quote": { "type": "string" },
+    "reason": { "type": "string" },
+    "route": { "type": "string", "enum": ["standard", "deep", "none"] },
+    "steps_run": { "type": "array", "items": { "type": "string" } },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["integrity_ok", "integrity_detail", "completion_ok", "completion_detail", "injection_found", "injection_quote", "numeric_ok", "relevance_verdict", "relevance_quote"],
+      "properties": {
+        "integrity_ok": { "type": "boolean" },
+        "integrity_detail": { "type": "string" },
+        "completion_ok": { "type": "boolean" },
+        "completion_detail": { "type": "string" },
+        "injection_found": { "type": "boolean" },
+        "injection_quote": { "type": "string" },
+        "numeric_ok": { "type": "boolean" },
+        "relevance_verdict": { "type": "string", "enum": ["pass", "fail", "unsure", "skipped"] },
+        "relevance_quote": { "type": "string" }
+      }
+    },
+    "numeric_mismatches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim", "source_sentence"],
+        "properties": { "claim": { "type": "string" }, "source_sentence": { "type": "string" } }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "number", "unit", "direction", "entity"],
+        "properties": {
+          "text": { "type": "string" },
+          "number": { "type": "string" },
+          "unit": { "type": "string" },
+          "direction": { "type": "string", "enum": ["up", "down", "same", "none"] },
+          "entity": { "type": "string" }
+        }
+      }
+    },
+    "claim_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim", "status", "source_quote"],
+        "properties": {
+          "claim": { "type": "string" },
+          "status": { "type": "string", "enum": ["supported", "contradicted", "not_found"] },
+          "source_quote": { "type": "string" }
+        }
+      }
+    }
+  }
+}
