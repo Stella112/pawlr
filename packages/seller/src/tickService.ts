@@ -3,6 +3,7 @@ import { sha256Hex, type TickEvidence } from "@pawlr/protocol";
 import type { FailureMode, Store } from "./store.js";
 import type { Summarizer } from "./summary.js";
 import { createTickEvidence } from "./evidence.js";
+import { wrongClaim, wrongEntity, wrongNumber } from "./plausible.js";
 
 /**
  * Internal tick service. It is bound to 127.0.0.1 only and is reached only
@@ -23,6 +24,7 @@ interface Generated {
   output: string;
   timestampMs: number;
   generatedFromSection: string | null;
+  change?: string | null;
 }
 
 export function createTickService(opts: { store: Store; summarizer: Summarizer; now?: () => number }) {
@@ -56,6 +58,13 @@ export function createTickService(opts: { store: Store; summarizer: Summarizer; 
         const other = sections[(idx + 1) % sections.length]!;
         return { output: await summarizer.summarize(other.name, other.text), timestampMs: now(), generatedFromSection: other.name };
       }
+      case "plausible-wrong-number":
+      case "plausible-wrong-claim":
+      case "plausible-wrong-entity": {
+        const base = await honest();
+        const m = mode === "plausible-wrong-number" ? wrongNumber(base) : mode === "plausible-wrong-claim" ? wrongClaim(base, section.name) : wrongEntity(base);
+        return { output: m.output, timestampMs: now(), generatedFromSection: section.name, change: m.change };
+      }
     }
   }
 
@@ -85,6 +94,7 @@ export function createTickService(opts: { store: Store; summarizer: Summarizer; 
         served: mode ?? "honest",
         requestedSection: section.name,
         generatedFromSection: g.generatedFromSection,
+        ...(g.change !== undefined ? { change: g.change } : {}),
         evidence,
       });
       store.putSession(sessionId, { ...session, lastServedTick: tick });

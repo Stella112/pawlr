@@ -3,8 +3,8 @@ import { dirname, join } from "node:path";
 import { randomUUID } from "node:crypto";
 import type { DeliveryConditions, SessionSection, TickEvidence } from "@pawlr/protocol";
 
-export type FailureMode = "junk" | "off-topic" | "stale" | "empty" | "injection" | "subtle";
-export const FAILURE_MODES: FailureMode[] = ["junk", "off-topic", "stale", "empty", "injection", "subtle"];
+export type FailureMode = "junk" | "off-topic" | "stale" | "empty" | "injection" | "subtle" | "plausible-wrong-number" | "plausible-wrong-claim" | "plausible-wrong-entity";
+export const FAILURE_MODES: FailureMode[] = ["junk", "off-topic", "stale", "empty", "injection", "subtle", "plausible-wrong-number", "plausible-wrong-claim", "plausible-wrong-entity"];
 
 export interface SessionRecord {
   conditions: DeliveryConditions;
@@ -28,6 +28,8 @@ export interface TruthEntry {
   requestedSection: string;
   /** Section whose text the output was really generated from (differs for "subtle"). */
   generatedFromSection: string | null;
+  /** For plausible-wrong modes: what was changed in the honest summary (null if nothing could be). */
+  change?: string | null;
   evidence: TickEvidence;
 }
 

@@ -168,6 +168,9 @@ describe("failure switch (SIMULATED failures) and truth log", () => {
     ["off-topic", (o: string) => /weather/.test(o)],
     ["empty", (o: string) => o === ""],
     ["subtle", (o: string) => o.startsWith("Summary of Shipping")],
+    ["plausible-wrong-number", (o: string) => o.includes("within 60 days") && !o.includes("30")],
+    ["plausible-wrong-claim", (o: string) => o.includes("store managers approve exceptions")],
+    ["plausible-wrong-entity", (o: string) => o.includes("30 days of delivery")],
   ] as const)("mode %s changes the output", async (mode, check) => {
     const s = setup();
     const { body } = await createSession(s.app);

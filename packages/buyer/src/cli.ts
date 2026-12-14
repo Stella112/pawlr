@@ -6,7 +6,7 @@
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { dolphinScreen, dolphinTransport, servTransport } from "@pawlr/verifier";
+import { dolphinScreen, dolphinTransport, graphFromEnv, servTransport } from "@pawlr/verifier";
 import { parseDocument } from "./document.js";
 import { KpassPayer, type Payer } from "./payer.js";
 import { WalletPayer } from "./walletPayer.js";
@@ -93,6 +93,8 @@ async function main() {
             })
           : undefined,
         mode: values.mode === "economy" ? "economy" : "demo",
+        // PAWLR_VERIFIER=graph: the Prove graph (OpenServ Graph Sharding) verifies every tick instead of the local pipeline.
+        graph: graphFromEnv(process.env),
         onCost: (c) => appendFileSync(join(dataDir, "costs.jsonl"), JSON.stringify(c) + "\n"),
       },
     },

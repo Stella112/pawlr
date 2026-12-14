@@ -2,6 +2,7 @@ import type { Check, DeliveryConditions, TickEvidence, TickVerdict } from "@pawl
 import { completionCheck, integrityCheck, presenceCheck, type Expected } from "./checks.js";
 import { buildRulingRequest, parseResponse, PROMPT_VERSION, usageOf, type ChatTransport, type Parsed, type RawResponse } from "./serv.js";
 import { checkQuote } from "./text.js";
+import { graphVerifyTick, type GraphDeps } from "./graph.js";
 
 /**
  * The verifier pipeline (agent.md §9). Pure library: every external call
@@ -24,7 +25,7 @@ export type ScreenClient = (input: { conditions: DeliveryConditions; sectionName
 
 export interface CostEntry {
   at: string;
-  provider: "serv" | "dolphin" | "reppo";
+  provider: "serv" | "dolphin" | "reppo" | "graph";
   purpose: "ruling" | "shadow" | "screen" | "dispute" | "claim";
   model: string;
   latencyMs: number;
@@ -45,6 +46,8 @@ export interface VerifierDeps {
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
   onCost?: (entry: CostEntry) => void;
+  /** PAWLR_VERIFIER=graph: run the Prove graph instead of the local pipeline (graph.ts). */
+  graph?: GraphDeps;
 }
 
 export interface VerifyInput {
@@ -60,6 +63,7 @@ const NOT_RUN: Check = { ok: null, detail: "not run" };
 const RETRY_BACKOFF_MS = 1500;
 
 export async function verifyTick(input: VerifyInput, deps: VerifierDeps): Promise<TickVerdict> {
+  if (deps.graph) return graphVerifyTick(input, { now: deps.now, onCost: deps.onCost, ...deps.graph });
   const now = deps.now ?? Date.now;
   const sleep = deps.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
   const model = deps.model ?? "gpt-5.4-mini";

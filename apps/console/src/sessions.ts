@@ -65,7 +65,7 @@ export interface ManagerDeps {
   passport?: ConsolePassport;
 }
 
-export const FAILURE_MODES = ["junk", "off-topic", "stale", "empty", "injection", "subtle"];
+export const FAILURE_MODES = ["junk", "off-topic", "stale", "empty", "injection", "subtle", "plausible-wrong-number", "plausible-wrong-claim", "plausible-wrong-entity"];
 export const MAX_TICKS = 8;
 const MAX_DOC_CHARS = 20_000;
 const MAX_SECTIONS = 12;

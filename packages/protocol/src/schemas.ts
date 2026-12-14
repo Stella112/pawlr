@@ -83,7 +83,7 @@ export const TickVerdict = z.object({
   sessionId: z.string(),
   tick: z.number().int().min(1),
   verdict: Verdict,
-  decidedBy: z.enum(["code", "dolphin+serv", "serv", "serv+shadow", "dolphin", "reppo", "human"]),
+  decidedBy: z.enum(["code", "dolphin+serv", "serv", "serv+shadow", "dolphin", "reppo", "human", "graph"]),
   checks: z.object({
     presence: Check,
     integrity: Check,
@@ -94,6 +94,10 @@ export const TickVerdict = z.object({
     quote: Check.optional(),
     shadow: Check.optional(),
     dispute: Check.optional(),
+    /** Graph Sharding (Prove graph) results, when PAWLR_VERIFIER=graph. */
+    numeric: Check.optional(),
+    claims: Check.optional(),
+    graph: Check.optional(),
   }),
   quote: z.string().nullable(),
   reason: z.string(),
@@ -103,10 +107,23 @@ export const TickVerdict = z.object({
     servUsd: z.number().optional(),
     dolphinUsd: z.number().optional(),
     reppoCredits: z.number().optional(),
+    graphTokens: z.number().optional(),
   }),
   promptVersion: z.string().nullable(),
   latencyMs: z.number(),
   createdAt: z.string(),
+  /** Set when the Prove graph (OpenServ Graph Sharding) ran for this tick. */
+  graph: z
+    .object({
+      graphId: z.string(),
+      runId: z.string().nullable(),
+      route: z.string().nullable(),
+      stepsRun: z.array(z.string()),
+      decidedByStep: z.string().nullable(),
+      latencyMs: z.number(),
+      mismatches: z.array(z.object({ claim: z.string(), source_sentence: z.string() })),
+    })
+    .optional(),
 });
 export type TickVerdict = z.infer<typeof TickVerdict>;
 

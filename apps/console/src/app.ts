@@ -15,6 +15,8 @@ export interface ConsoleInfo {
   explorer: string;
   reppo: boolean;
   dolphin: string | null;
+  /** gr_ id of the Prove graph when PAWLR_VERIFIER=graph, else null. */
+  graph?: string | null;
 }
 
 /** Public view of a session. Never includes secrets. */

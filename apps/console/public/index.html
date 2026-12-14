@@ -252,6 +252,9 @@ const MODES = {
   empty: ["Empty answer", "Delivers nothing"],
   stale: ["Old evidence", "Correct text, out-of-date timestamp"],
   subtle: ["Wrong section", "A real summary of a different part"],
+  "plausible-wrong-number": ["Wrong number", "Fluent summary with one number changed"],
+  "plausible-wrong-claim": ["Unsupported claim", "Fluent summary with a claim the source never makes"],
+  "plausible-wrong-entity": ["Wrong detail", "Fluent summary with a name, channel or date swapped"],
 };
 const CHECKS = [
   ["presence", "In order and fresh"],
