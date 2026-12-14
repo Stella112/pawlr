@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { hashConditions, requireAsset, toBaseUnits, type DeliveryConditions, type Receipt, type TickEvidence, type TickVerdict } from "@pawlr/protocol";
-import { applyDispute, runDispute, type ChatTransport, type CostEntry, type ReppoClient, type VerifierDeps } from "@pawlr/verifier";
+import { applyDispute, deliveryReceipt, resolveCase, runDispute, type ChatTransport, type CostEntry, type GraphTransport, type ReppoClient, type ResolveResult, type VerifierDeps } from "@pawlr/verifier";
 import {
   Ledger,
+  amountFor,
   agreeSession,
   buildConditions,
   draftClaim,
@@ -44,6 +45,8 @@ export interface ConsoleSession {
   disputes?: Record<number, { state: "waiting" | "done"; evalId?: string | null; route?: string | null; score?: number | null; verdict?: string; reason?: string }>;
   /** The Kite Passport session this run was checked against (null: none was active). */
   passport?: PassportView | null;
+  /** Resolve graph cases (Graph Sharding), by tick: built automatically when Prove stops a session. */
+  resolves?: Record<number, { state: "building" | "done"; result?: ResolveResult }>;
   error?: string;
 }
 
@@ -58,6 +61,8 @@ export interface ManagerDeps {
   adminPassword: string;
   fetch?: typeof fetch;
   maxStartsPerHour?: number;
+  /** Resolve graph (PAWLR_RESOLVE_GRAPH_ID): builds the dispute case when Prove stops a session. */
+  resolve?: { transport: GraphTransport; graphId: string };
   /** Reppo Eval Router client; disputes are offered only when it is configured. */
   reppo?: ReppoClient;
   onCost?: (c: CostEntry) => void;
@@ -178,11 +183,66 @@ export class SessionManager {
       s.stoppedBecause = res.stoppedBecause;
       const last = res.receipt.ticks[res.receipt.ticks.length - 1];
       s.status = last?.verdict === "fail" ? "paused" : last?.verdict === "unsure" ? "review" : res.stoppedBecause === "all ticks done" ? "done" : "stopped";
+      // Handoff: Prove stopped the session on a paid tick, so Resolve builds the dispute case.
+      if (last && last.verdict !== "pass" && last.payment.txHash && this.deps.resolve) void this.buildCase(s, last.tick);
     } catch (err) {
       s.status = "error";
       s.error = err instanceof Error ? err.message : String(err);
       s.log.push(`error: ${s.error}`);
     }
+  }
+
+  /** Fetches the seller's served evidence (and anything the seller added) for a tick. */
+  private async servedEvidence(id: string, tick: number) {
+    const seller = await this.sellerInfo();
+    const r = await this.f()(`${seller.baseUrl}/sessions/${encodeURIComponent(id)}/evidence/${tick}`);
+    if (!r.ok) throw new Error(`could not read the tick's evidence from the seller (${r.status})`);
+    return (await r.json()) as { evidence: TickEvidence; added?: { note: string }[] };
+  }
+
+  /** Graph B (Resolve): builds the dispute case for a stopped tick. Never throws; never moves money. */
+  async buildCase(s: ConsoleSession, tick: number): Promise<ResolveResult | null> {
+    if (!this.deps.resolve) return null;
+    s.resolves = { ...(s.resolves ?? {}), [tick]: { state: "building" } };
+    s.log.push(`tick ${tick}: handed to the Resolve graph to build the dispute case`);
+    try {
+      const served = await this.servedEvidence(s.id, tick);
+      const section = s.sections.find((x) => x.name === served.evidence.sectionName);
+      if (!section) throw new Error(`no buyer text for section "${served.evidence.sectionName}"`);
+      const verdicts = s.receipt?.ticks ?? s.ticks.map((t) => t.verdict);
+      const result = await resolveCase(
+        { conditions: s.conditions, conditionsHash: s.conditionsHash, tick, verdicts, sectionText: section.text, evidence: served.evidence, sellerAdded: served.added, expectedAmount: (t) => amountFor(t, s.conditions) },
+        this.deps.resolve,
+      );
+      this.deps.onCost?.({ at: new Date().toISOString(), provider: "graph", purpose: "dispute", model: result.graphId, latencyMs: result.latencyMs, usd: null, status: null, requestId: result.runId ?? undefined });
+      s.resolves[tick] = { state: "done", result };
+      s.log.push(result.ok
+        ? `tick ${tick}: Resolve run ${result.runId}: ${result.dispute_class}, ${result.disputedTicks.length} disputed tick(s), ${result.amountOwed} owed if refunded${result.corrections.length ? ` (code corrected: ${result.corrections.join("; ")})` : ""}`
+        : `tick ${tick}: Resolve graph gave no case (${result.error}); the dispute will use the standard Reppo input`);
+      return result;
+    } catch (err) {
+      s.resolves![tick] = { state: "done" };
+      s.log.push(`tick ${tick}: Resolve failed: ${(err as Error).message}`);
+      return null;
+    }
+  }
+
+  /** Proof-of-delivery receipt for one paid tick (portable JSON, not signed). */
+  async deliveryReceipt(id: string, tick: number) {
+    const s = this.sessions.get(id);
+    if (!s) throw new UserError("unknown session");
+    const t = s.ticks.find((x) => x.tick === tick);
+    if (!t) throw new UserError("no such tick");
+    const served = await this.servedEvidence(id, tick);
+    const d = s.disputes?.[tick];
+    return deliveryReceipt({
+      conditions: s.conditions,
+      conditionsHash: s.conditionsHash,
+      evidence: served.evidence,
+      verdict: t.verdict,
+      resolve: s.resolves?.[tick]?.result ?? null,
+      reviewer: d?.state === "done" ? { evalId: d.evalId ?? null, route: d.route ?? null, verdict: d.verdict ?? "unsure" } : null,
+    });
   }
 
   /** Human review of an unclear tick. Approve resumes the meter; reject pauses it. Needs the admin password. */
@@ -220,10 +280,7 @@ export class SessionManager {
     const t = s.ticks.find((x) => x.tick === tick);
     if (!t || t.verdict.verdict === "pass") throw new UserError("only a failed or unclear tick can be disputed");
     if (s.ticks.some((x) => x.tick > tick)) throw new UserError("only the tick that stopped the session can be disputed");
-    const seller = await this.sellerInfo();
-    const r = await this.f()(`${seller.baseUrl}/sessions/${encodeURIComponent(id)}/evidence/${tick}`);
-    if (!r.ok) throw new Error(`could not read the tick's evidence from the seller (${r.status})`);
-    const served = (await r.json()) as { evidence: TickEvidence; added?: { note: string }[] };
+    const served = await this.servedEvidence(id, tick);
     const section = s.sections.find((x) => x.name === served.evidence.sectionName);
     if (!section) throw new UserError(`no buyer text for section "${served.evidence.sectionName}"`);
 
@@ -231,8 +288,11 @@ export class SessionManager {
     s.disputes = { ...(s.disputes ?? {}), [tick]: { state: "waiting" } };
     s.log.push(`tick ${tick}: sent to Reppo for an independent verdict`);
     void (async () => {
+      // Resolve graph builds (or rebuilds, if the seller added evidence since) the case; its reviewer text goes to Reppo.
+      const prior = s.resolves?.[tick]?.result;
+      const rebuilt = this.deps.resolve && (!prior || (served.added?.length ?? 0) > 0) ? await this.buildCase(s, tick) : prior;
       const o = await runDispute(
-        { conditions: s.conditions, sectionText: section.text, evidence: served.evidence, sellerAdded: served.added, pawlrVerdict: t.verdict },
+        { conditions: s.conditions, sectionText: section.text, evidence: served.evidence, sellerAdded: served.added, pawlrVerdict: t.verdict, reviewerInput: rebuilt?.ok ? rebuilt.reviewerInput : undefined },
         this.deps.reppo!,
       );
       this.deps.onCost?.({ at: new Date().toISOString(), provider: "reppo", purpose: "dispute", model: "reppo-eval-router", latencyMs: o.latencyMs, usd: null, credits: o.credits, status: null, requestId: o.evalId ?? undefined });

@@ -210,6 +210,7 @@ input[type=password]{font:inherit;color:inherit;background:#fff;border:1px solid
         <div class="actions"><input type="password" id="dpPw" placeholder="Admin password" autocomplete="off"><button class="btn sec" id="dpBtn">Send to Reppo</button></div>
         <span class="err" id="dpErr"></span>
       </div>
+      <div id="resolveOut" class="hidden statuscard" style="display:block"></div>
       <div id="disputeOut" class="hidden statuscard" style="display:block"></div>
       <div id="tickList"></div>
       <details class="tech"><summary>Session log</summary><pre id="log"></pre></details>
@@ -266,7 +267,23 @@ const CHECKS = [
   ["relevance", "On topic (AI judge)"],
   ["quote", "Evidence quoted"],
   ["shadow", "Second opinion"],
+  ["numeric", "Numbers match (graph script)"],
+  ["claims", "Claims checked (graph agent)"],
+  ["graph", "Graph run complete"],
 ];
+// Prove graph steps (OpenServ Graph Sharding): type and the model pinned in the console.
+const PROVE_STEPS = {
+  integrity_gate: ["SCRIPT", "code"], completion_check: ["SCRIPT", "code"], injection_screen: ["AGENT", "GPT-5.4 Nano"],
+  claim_extraction: ["AGENT", "GPT-5.4 Nano"], relevance_ruling: ["AGENT", "GPT-5.4 Mini"], numeric_check: ["SCRIPT", "code"],
+  risk_route: ["DECISION", "Jev"], claim_verification: ["AGENT", "GPT-5.4 Mini"], reconcile: ["SCRIPT", "code"],
+};
+const RESOLVE_STEPS = {
+  receipt_check: ["SCRIPT", "code"], evidence_intake: ["SCRIPT", "code"], dispute_class: ["DECISION", "Jev"],
+  case_builder: ["AGENT", "GPT-5.4 Mini"], amount_check: ["SCRIPT", "code"], reviewer_case: ["SCRIPT", "code"],
+};
+function graphSteps(steps, table, decided) {
+  return `<div class="checks">${steps.map((st) => { const [type, model] = table[st] || ["STEP", ""]; return `<span class="ck ${st === decided ? "n" : "u"}" title="${esc(model)}"><b>${type}</b>&nbsp;${esc(st)}${model && model !== "code" ? ` · ${esc(model)}` : ""}</span>`; }).join("")}</div>`;
+}
 let info, draft, session, poll, mode = "injection", claimDraft;
 const sym = () => info.assetSymbol;
 const short = (a) => (a ? a.slice(0, 6) + "…" + a.slice(-4) : "");
@@ -399,6 +416,8 @@ function render() {
       ${v.quote && !quoteInOut ? `<div class="label">Words the judge relied on (from the document)</div><div class="output"><mark>${esc(v.quote)}</mark></div>` : ""}
       <div class="label">Why</div><div class="why">${esc(v.reason.replace(/^(Presence|Integrity|Completion): /, ""))}</div>
       <div class="checks">${checks}</div>
+      ${v.graph ? `<div class="label">Graph execution (OpenServ Graph Sharding)</div><p class="help">Prove graph <span class="mono">${esc(v.graph.graphId)}</span> · run <span class="mono">${esc(v.graph.runId || "-")}</span> · route ${esc(v.graph.route || "-")} · decided by <b>${esc(v.graph.decidedByStep || "-")}</b> · ${(v.graph.latencyMs / 1000).toFixed(1)} s. Per-step input, output, time and cost are in the OpenServ console's Runs panel for this run.</p>${graphSteps(v.graph.stepsRun, PROVE_STEPS, v.graph.decidedByStep)}${(v.graph.mismatches || []).map((m) => `<div class="why">✗ “${esc(m.claim)}” vs the source: “${esc(m.source_sentence)}”</div>`).join("")}` : ""}
+      ${v.payment.txHash ? `<p class="help"><a href="api/sessions/${esc(s.id)}/receipts/${t.tick}" target="_blank" rel="noopener">Proof-of-delivery receipt (JSON, not signed) ↗</a></p>` : ""}
       <details class="tech"><summary>Technical details</summary><pre>${esc(JSON.stringify({ decidedBy: v.decidedBy, promptVersion: v.promptVersion, latencyMs: v.latencyMs, servUsd: v.cost?.servUsd, txHash: v.payment.txHash, checks: v.checks }, null, 2))}</pre></details>
     </div>`;
   }).join("") + (ended && s.ticks.length < n ? `<div class="never">Ticks ${s.ticks.length + 1}–${n} were <b>never paid</b>. Pawlr stopped before spending any more.</div>` : "");
@@ -413,6 +432,21 @@ function render() {
   const ds = Object.entries(s.disputes || {}).filter(([, d]) => d.state === "done");
   $("disputeOut").classList.toggle("hidden", !ds.length);
   $("disputeOut").innerHTML = ds.map(([tick, d]) => `<div><h3>Reppo on tick ${esc(tick)}: ${esc(d.route || "no answer")} → ${esc({ pass: "pass, payments resume", fail: "fail, payments stay stopped", unsure: "still unclear, stays in review" }[d.verdict] || d.verdict)}</h3><p>${esc(d.reason || "")}</p><p class="help">Score ${esc(String(d.score ?? "-"))} / 100 · eval <span class="mono">${esc(d.evalId || "-")}</span></p></div>`).join("");
+  const rs = Object.entries(s.resolves || {});
+  $("resolveOut").classList.toggle("hidden", !rs.length);
+  $("resolveOut").innerHTML = rs.map(([tick, r]) => {
+    if (r.state === "building") return `<div><h3><span class="spin">⟳</span> Resolve graph is building the case for tick ${esc(tick)}…</h3></div>`;
+    const x = r.result;
+    if (!x) return `<div><h3>Resolve could not build a case for tick ${esc(tick)}</h3></div>`;
+    if (!x.ok) return `<div><h3>Resolve graph gave no case for tick ${esc(tick)}</h3><p class="help">${esc(x.error || "")}. A dispute still goes to Reppo with the standard case.</p></div>`;
+    return `<div><h3>Dispute case for tick ${esc(tick)} (Resolve graph): ${esc((x.dispute_class || "").replace(/_/g, " "))}</h3>
+      <p class="help">Resolve graph <span class="mono">${esc(x.graphId)}</span> · run <span class="mono">${esc(x.runId || "-")}</span> · receipt ${esc(x.receiptCheck)} · evidence ${esc(x.evidenceCheck)}</p>
+      ${graphSteps(x.stepsRun, RESOLVE_STEPS, "")}
+      <p>${esc(x.caseSummary)}</p>
+      ${x.caseItems.map((i) => `<div class="why">“${esc(i.claim)}”${i.source_quote ? ` · source: <mark>${esc(i.source_quote)}</mark>` : ""}${i.seller_evidence ? ` · seller: ${esc(i.seller_evidence)}` : ""}<br><span class="help">${esc(i.finding)}</span></div>`).join("")}
+      <p class="help">Owed if refunded: <b>${esc(x.amountOwed)} ${sym()}</b> for tick(s) ${esc(x.disputedTicks.join(", "))} (recomputed in code${x.corrections.length ? `; corrected: ${esc(x.corrections.join("; "))}` : ""}). A refund is a request to the seller; nothing is paid back automatically.</p>
+      <p class="help">Draft refund request: ${esc(x.refundClaimText)}</p></div>`;
+  }).join("");
   $("log").textContent = s.log.join("\n");
 
   if (s.receipt) {

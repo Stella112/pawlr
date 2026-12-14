@@ -3,7 +3,7 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { serve } from "@hono/node-server";
 import { KpassPayer, PassportClient, WalletPayer, loadSpendLimits } from "@pawlr/buyer";
-import { dolphinScreen, dolphinTransport, graphFromEnv, reppoClient, servTransport, type CostEntry } from "@pawlr/verifier";
+import { dolphinScreen, dolphinTransport, graphFromEnv, graphTransport, reppoClient, servTransport, type CostEntry } from "@pawlr/verifier";
 import { createConsoleApp } from "./app.js";
 import { SessionManager } from "./sessions.js";
 import { ConsolePassport } from "./passport.js";
@@ -29,6 +29,9 @@ const reppo = env("REPPO_API_KEY") ? reppoClient(env("REPPO_API_KEY"), env("REPP
 const mode = env("PAWLR_VERIFY_MODE", "demo") === "economy" ? "economy" : "demo";
 // PAWLR_VERIFIER=graph: every tick is verified by the Prove graph (OpenServ Graph Sharding); local is the original pipeline.
 const graph = graphFromEnv(process.env);
+// Resolve graph (Graph Sharding): builds the dispute case when Prove stops a session.
+const resolveId = env("PAWLR_RESOLVE_GRAPH_ID");
+const resolve = resolveId.startsWith("gr_") ? { transport: graphTransport(env("SERV_API_KEY")), graphId: resolveId } : undefined;
 
 // Kite Passport (on unless PASSPORT=off): the owner approves a spending session with a passkey and every run is held to it.
 const passport =
@@ -52,6 +55,7 @@ const mgr = new SessionManager({
   serv: servTransport(env("SERV_API_KEY")),
   verifier: { onCost, screen, mode, graph },
   reppo,
+  resolve,
   onCost,
   limits,
   adminPassword,
@@ -71,6 +75,7 @@ const app = createConsoleApp(mgr, {
   reppo: Boolean(reppo),
   dolphin: screen ? `${dolphinModel} (${mode} mode)` : null,
   graph: graph ? graph.graphId : null,
+  resolveGraph: resolve ? resolve.graphId : null,
 }, passport, adminPassword);
 const port = Number(env("CONSOLE_PORT", "8820"));
-serve({ fetch: app.fetch, port, hostname: env("CONSOLE_HOST", "127.0.0.1") }, (i) => console.log(`pawlr-console on :${i.port}/console (seller ${sellerUrl}, payer ${payerKind}, dolphin ${screen ? mode : "off"}, reppo ${reppo ? "on" : "off"}, verifier ${graph ? `graph ${graph.graphId}` : "local"})`));
+serve({ fetch: app.fetch, port, hostname: env("CONSOLE_HOST", "127.0.0.1") }, (i) => console.log(`pawlr-console on :${i.port}/console (seller ${sellerUrl}, payer ${payerKind}, dolphin ${screen ? mode : "off"}, reppo ${reppo ? "on" : "off"}, verifier ${graph ? `graph ${graph.graphId}` : "local"}, resolve ${resolve ? resolve.graphId : "off"})`));

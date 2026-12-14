@@ -88,6 +88,8 @@ export interface DisputeCase {
   sellerAdded?: { note: string }[];
   /** Pawlr's own ruling. Omit it to ask for a fully independent verdict (the benchmark does). */
   pawlrVerdict?: Pick<TickVerdict, "verdict" | "reason" | "quote">;
+  /** Reviewer text prepared by the Resolve graph (resolve.ts). When set, it is sent instead of buildDisputeInput(c). */
+  reviewerInput?: string;
 }
 
 /** The `input` text sent to Reppo. Plain text in the "User prompt / AI response" form agents.md asks for. */
@@ -147,7 +149,7 @@ export async function runDispute(
 
   let ev: ReppoEval;
   try {
-    ev = await client.submit(buildDisputeInput(c));
+    ev = await client.submit(c.reviewerInput?.trim() ? c.reviewerInput : buildDisputeInput(c));
   } catch (err) {
     return unsure(`Reppo submit failed: ${(err as Error).message}`);
   }

@@ -17,6 +17,8 @@ export interface ConsoleInfo {
   dolphin: string | null;
   /** gr_ id of the Prove graph when PAWLR_VERIFIER=graph, else null. */
   graph?: string | null;
+  /** gr_ id of the Resolve graph, else null. */
+  resolveGraph?: string | null;
 }
 
 /** Public view of a session. Never includes secrets. */
@@ -33,6 +35,7 @@ function view(s: ConsoleSession) {
     stoppedBecause: s.stoppedBecause ?? null,
     refund: s.refund ?? null,
     disputes: s.disputes ?? {},
+    resolves: s.resolves ?? {},
     passport: s.passport ?? null,
     error: s.error ?? null,
   };
@@ -68,6 +71,7 @@ export function createConsoleApp(mgr: SessionManager, info: ConsoleInfo, passpor
     const b = await c.req.json<{ tick: number; decision: "approve" | "reject"; password: string }>();
     return c.json(view(await mgr.review(c.req.param("id"), Number(b.tick), b.decision, String(b.password ?? ""))));
   });
+  app.get("/api/sessions/:id/receipts/:tick", async (c) => c.json(await mgr.deliveryReceipt(c.req.param("id"), Number(c.req.param("tick")))));
   app.post("/api/sessions/:id/dispute", async (c) => {
     const b = await c.req.json<{ tick: number; password: string }>();
     return c.json(view(await mgr.dispute(c.req.param("id"), Number(b.tick), String(b.password ?? ""))));
