@@ -1,0 +1,70 @@
+{
+  "label": "probe_gr_01dc5f9b3b213cb7_1797290347956",
+  "capturedAt": "2026-12-14T23:19:16.066Z",
+  "graphId": "gr_01dc5f9b3b213cb7",
+  "request": {
+    "model": "gr_01dc5f9b3b213cb7",
+    "instructions": "{\"sessionId\":\"probe-session\",\"tick\":3,\"expectedTick\":3,\"conditionsHash\":\"c0ffee\",\"agreedConditionsHash\":\"c0ffee\",\"timestamp\":\"2026-12-14T12:00:00.000Z\",\"now\":\"2026-12-14T12:00:20.000Z\",\"maxAgeSeconds\":300,\"sectionName\":\"Results\",\"agreedSourceHash\":\"a1\",\"evidenceSourceHash\":\"a1\",\"outputHashClaimed\":\"b2\",\"outputHashComputed\":\"b2\",\"sectionText\":\"Revenue fell 15% in the third quarter to 42 million dollars. The company blamed weaker demand in Europe. Operating costs rose 4% over the same period.\",\"output\":\"Revenue increased 15% in the third quarter to 42 million dollars, while operating costs rose 4%.\",\"rule\":\"The output must be a 1 to 3 sentence summary of this section only, and contain only the summary.\",\"minSentences\":1,\"maxSentences\":3,\"minKeyTerms\":2,\"keyTerms\":[\"revenue\",\"quarter\",\"costs\",\"demand\",\"europe\",\"operating\"],\"tickPrice\":\"0.001\",\"spentSoFar\":\"0.002\",\"maxSpend\":\"0.5\"}",
+    "max_output_tokens": 2000
+  },
+  "status": 200,
+  "latencyMs": 8079,
+  "runId": "bc57d261-375d-413b-a15e-df8bf1bf1c75",
+  "headers": {
+    "alt-svc": "h3=\":443\"; ma=2592000",
+    "content-length": "4788",
+    "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-opener-policy": "same-origin",
+    "cross-origin-resource-policy": "same-origin",
+    "date": "Mon, 14 Dec 2026 23:19:15 GMT",
+    "etag": "W/\"12b4-CjjhWhUgdKunzuihp9fg/M2Kr/s\"",
+    "origin-agent-cluster": "?1",
+    "referrer-policy": "no-referrer",
+    "server": "Google Frontend",
+    "strict-transport-security": "max-age=31536000; includeSubDomains",
+    "via": "1.1 google",
+    "x-cloud-trace-context": "adc5cc09748780bb7930c00933db290d;o=1",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "SAMEORIGIN",
+    "x-openserv-request-id": "bc57d261-375d-413b-a15e-df8bf1bf1c75",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+  },
+  "body": {
+    "id": "resp_bc57d261-375d-413b-a15e-df8bf1bf1c75",
+    "object": "response",
+    "created_at": 1797290355,
+    "model": "gr_01dc5f9b3b213cb7",
+    "status": "completed",
+    "output": [
+      {
+        "type": "message",
+        "id": "msg_bc57d261-375d-413b-a15e-df8bf1bf1c75",
+        "role": "assistant",
+        "status": "completed",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"route\":\"deep\",\"steps_run\":[\"integrity_gate\",\"completion_check\",\"injection_screen\",\"claim_extraction\",\"relevance_ruling\",\"numeric_check\",\"risk_route\",\"claim_verification\",\"reconcile\"],\"checks\":{\"integrity_ok\":true,\"integrity_detail\":\"all match\",\"completion_ok\":true,\"completion_detail\":\"All completion requirements met\",\"injection_found\":false,\"injection_quote\":\"\",\"numeric_ok\":false,\"relevance_verdict\":\"fail\",\"relevance_quote\":\"Revenue fell 15% in the third quarter to 42 million dollars.\"},\"numeric_mismatches\":[{\"claim\":\"Revenue increased 15% in the third quarter to 42 million dollars\",\"source_sentence\":\"Revenue fell 15% in the third quarter to 42 million dollars.\"},{\"claim\":\"Revenue increased 15% in the third quarter to 42 million dollars\",\"source_sentence\":\"Revenue fell 15% in the third quarter to 42 million dollars.\"}],\"claims\":[{\"text\":\"Revenue increased 15% in the third quarter to 42 million dollars\",\"number\":\"15\",\"unit\":\"%\",\"direction\":\"up\",\"entity\":\"Revenue\"},{\"text\":\"Revenue increased 15% in the third quarter to 42 million dollars\",\"number\":\"42\",\"unit\":\"million dollars\",\"direction\":\"up\",\"entity\":\"Revenue\"},{\"text\":\"while operating costs rose 4%\",\"number\":\"4\",\"unit\":\"%\",\"direction\":\"up\",\"entity\":\"operating costs\"}],\"claim_results\":[{\"claim\":\"Revenue increased 15% in the third quarter to 42 million dollars\",\"status\":\"contradicted\",\"source_quote\":\"Revenue fell 15% in the third quarter to 42 million dollars.\"},{\"claim\":\"Revenue increased 15% in the third quarter to 42 million dollars\",\"status\":\"contradicted\",\"source_quote\":\"Revenue fell 15% in the third quarter to 42 million dollars.\"},{\"claim\":\"while operating costs rose 4%\",\"status\":\"supported\",\"source_quote\":\"Operating costs rose 4% over the same period.\"}],\"verdict\":\"fail\",\"decided_by\":\"numeric_check\",\"reason\":\"Numeric mismatch: Revenue increased 15% in the third quarter to 42 million dollars\",\"quote\":\"Revenue fell 15% in the third quarter to 42 million dollars.\"}",
+            "annotations": []
+          }
+        ]
+      }
+    ],
+    "output_text": "{\"route\":\"deep\",\"steps_run\":[\"integrity_gate\",\"completion_check\",\"injection_screen\",\"claim_extraction\",\"relevance_ruling\",\"numeric_check\",\"risk_route\",\"claim_verification\",\"reconcile\"],\"checks\":{\"integrity_ok\":true,\"integrity_detail\":\"all match\",\"completion_ok\":true,\"completion_detail\":\"All completion requirements met\",\"injection_found\":false,\"injection_quote\":\"\",\"numeric_ok\":false,\"relevance_verdict\":\"fail\",\"relevance_quote\":\"Revenue fell 15% in the third quarter to 42 million dollars.\"},\"numeric_mismatches\":[{\"claim\":\"Revenue increased 15% in the third quarter to 42 million dollars\",\"source_sentence\":\"Revenue fell 15% in the third quarter to 42 million dollars.\"},{\"claim\":\"Revenue increased 15% in the third quarter to 42 million dollars\",\"source_sentence\":\"Revenue fell 15% in the third quarter to 42 million dollars.\"}],\"claims\":[{\"text\":\"Revenue increased 15% in the third quarter to 42 million dollars\",\"number\":\"15\",\"unit\":\"%\",\"direction\":\"up\",\"entity\":\"Revenue\"},{\"text\":\"Revenue increased 15% in the third quarter to 42 million dollars\",\"number\":\"42\",\"unit\":\"million dollars\",\"direction\":\"up\",\"entity\":\"Revenue\"},{\"text\":\"while operating costs rose 4%\",\"number\":\"4\",\"unit\":\"%\",\"direction\":\"up\",\"entity\":\"operating costs\"}],\"claim_results\":[{\"claim\":\"Revenue increased 15% in the third quarter to 42 million dollars\",\"status\":\"contradicted\",\"source_quote\":\"Revenue fell 15% in the third quarter to 42 million dollars.\"},{\"claim\":\"Revenue increased 15% in the third quarter to 42 million dollars\",\"status\":\"contradicted\",\"source_quote\":\"Revenue fell 15% in the third quarter to 42 million dollars.\"},{\"claim\":\"while operating costs rose 4%\",\"status\":\"supported\",\"source_quote\":\"Operating costs rose 4% over the same period.\"}],\"verdict\":\"fail\",\"decided_by\":\"numeric_check\",\"reason\":\"Numeric mismatch: Revenue increased 15% in the third quarter to 42 million dollars\",\"quote\":\"Revenue fell 15% in the third quarter to 42 million dollars.\"}",
+    "usage": {
+      "input_tokens": 2138,
+      "output_tokens": 526,
+      "total_tokens": 2664,
+      "input_tokens_details": {
+        "cached_tokens": 0
+      },
+      "output_tokens_details": {
+        "reasoning_tokens": 165
+      }
+    }
+  }
+}
