@@ -16,3 +16,4 @@ export { FAILURE_MODES, Store, type FailureMode, type FailureSwitch, type Sessio
 export { CachedSummarizer, type Summarizer } from "./summary.js";
 export { createTickEvidence } from "./evidence.js";
 export { createSelfFacilitator } from "./selfFacilitator.js";
+export { wrongClaim, wrongEntity, wrongNumber, type Mutation } from "./plausible.js";

@@ -19,6 +19,7 @@
   "dependencies": {
     "@pawlr/buyer": "workspace:*",
     "@pawlr/protocol": "workspace:*",
-    "@pawlr/verifier": "workspace:*"
+    "@pawlr/verifier": "workspace:*",
+    "@pawlr/seller": "workspace:*"
   }
 }
