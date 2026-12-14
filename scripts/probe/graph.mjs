@@ -43,7 +43,7 @@ async function call(label, body) {
 }
 
 // Documented shape: input in `instructions`, nothing else.
-const g1 = await call(process.env.GRAPH_LABEL || "g3_prove_capped", { model: graphId, instructions: JSON.stringify(input), max_output_tokens: MAX_OUT });
+const g1 = await call(process.env.GRAPH_LABEL || `probe_${graphId}_${Date.now()}`, { model: graphId, instructions: JSON.stringify(input), max_output_tokens: MAX_OUT });
 if (g1.status === 400) {
   // Only if the endpoint insists on `input`: the docs say user messages are ignored, so a placeholder is harmless.
   await call("g2_prove_with_placeholder_input", { model: graphId, instructions: JSON.stringify(input), max_output_tokens: MAX_OUT, input: "Run the graph on the input in the instructions." });
