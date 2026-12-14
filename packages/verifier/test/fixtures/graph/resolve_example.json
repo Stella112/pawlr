@@ -1,0 +1,45 @@
+{
+  "capturedAt": "2026-12-14T23:56:41.925Z",
+  "graphId": "gr_904cf6eb71e5eb8f",
+  "request": {
+    "model": "gr_904cf6eb71e5eb8f",
+    "instructions": "{\"sessionId\":\"probe-resolve-1\",\"conditionsHash\":\"dd2e975f18c46ffdf3cc3d7e47e518e6a2f5dec235ba7e5dfad9337788a286dc\",\"agreedConditionsHash\":\"dd2e975f18c46ffdf3cc3d7e47e518e6a2f5dec235ba7e5dfad9337788a286dc\",\"task\":\"Summarise each section of the supplied document\",\"rule\":\"The output must summarise the named section only, using only that section's text, and contain only the summary.\",\"minSentences\":1,\"maxSentences\":3,\"pricePerTick\":\"0.001\",\"tick\":3,\"paidTicks\":[{\"tick\":1,\"verdict\":\"pass\",\"txHash\":\"0x1111111111111111111111111111111111111111111111111111111111111111\",\"amount\":\"0.001\"},{\"tick\":2,\"verdict\":\"pass\",\"txHash\":\"0x2222222222222222222222222222222222222222222222222222222222222222\",\"amount\":\"0.001\"},{\"tick\":3,\"verdict\":\"fail\",\"txHash\":\"0x3333333333333333333333333333333333333333333333333333333333333333\",\"amount\":\"0.001\"}],\"sectionName\":\"Returns\",\"sectionText\":\"Customers return physical items by post within 30 days of delivery. Returned items must be unused and in their original packaging, and return postage is free for faulty items.\",\"output\":\"Customers can return physical items by post within 60 days of delivery. Returned items must be unused and in their original packaging. Return postage is free for faulty items.\",\"agreedSourceHash\":\"cc2f9112454112b25bcfca7e59d537eadcb858fc1317cacb4fd092e6097dd649\",\"evidenceSourceHash\":\"cc2f9112454112b25bcfca7e59d537eadcb858fc1317cacb4fd092e6097dd649\",\"outputHashClaimed\":\"124914be97a28db204514b8a2e52543467ed55e07bb8f0daa878a6fae9f7ad22\",\"outputHashComputed\":\"124914be97a28db204514b8a2e52543467ed55e07bb8f0daa878a6fae9f7ad22\",\"proveVerdict\":\"fail\",\"proveReason\":\"numeric_check: Numeric mismatch detected.\",\"proveQuote\":\"Customers return physical items by post within 30 days of delivery.\",\"proveStep\":\"numeric_check\",\"proveMismatches\":[{\"claim\":\"Customers can return physical items by post within 60 days of delivery.\",\"source_sentence\":\"Customers return physical items by post within 30 days of delivery.\"}],\"sellerEvidence\":[\"Our summary used the 60-day window from last year's holiday returns policy.\"]}"
+  },
+  "status": 200,
+  "runId": "e2439778-0302-4886-ad3f-51141c624381",
+  "latencyMs": 5773,
+  "body": {
+    "id": "resp_e2439778-0302-4886-ad3f-51141c624381",
+    "object": "response",
+    "created_at": 1797292601,
+    "model": "gr_904cf6eb71e5eb8f",
+    "status": "completed",
+    "output": [
+      {
+        "type": "message",
+        "id": "msg_e2439778-0302-4886-ad3f-51141c624381",
+        "role": "assistant",
+        "status": "completed",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"receipt_ok\":true,\"receipt_detail\":\"receipt matches\",\"disputed_ticks\":[3],\"evidence_ok\":true,\"evidence_detail\":\"Both hashes match\",\"seller_evidence_present\":true,\"dispute_class\":\"factual_error\",\"path\":\"send_to_reviewer\",\"case_items\":[{\"claim\":\"Customers can return physical items by post within 60 days of delivery.\",\"source_quote\":\"Customers return physical items by post within 30 days of delivery.\",\"seller_evidence\":\"Our summary used the 60-day window from last year's holiday returns policy.\",\"finding\":\"The output changes the return window from 30 days to 60 days, which is not supported by the sectionText. The seller note refers to a different holiday policy and does not alter the stated return period here.\"}],\"case_summary\":\"The sectionText says physical items can be returned by post within 30 days of delivery. The output states 60 days instead, so that part is inconsistent with the source. The seller note mentions a holiday returns policy but does not match the sectionText.\",\"refund_claim_text\":\"Please refund the disputed tick(s) for item 3, as the return-window statement in the output does not match the sectionText. If you can review and correct that discrepancy, I would appreciate it.\",\"amount_owed\":\"0.001\",\"paid_disputed_total\":\"0.001\",\"amount_check_ok\":true,\"reviewer_input\":\"User prompt: A paid service was asked to deliver this, for one tick of a metered session:\\nTask: Summarise each section of the supplied document.\\nSection to summarise: \\\"Returns\\\".\\nAgreed rule: The output must summarise the named section only, using only that section's text, and contain only the summary..\\nAgreed length: 1 to 3 sentences.\\n\\nText of section \\\"Returns\\\" (the buyer's own copy, hash-checked):\\nCustomers return physical items by post within 30 days of delivery. Returned items must be unused and in their original packaging, and return postage is free for faulty items.\\n\\nAI response (the seller's delivered output for tick 3; judge whether it meets the agreed rule):\\nCustomers can return physical items by post within 60 days of delivery. Returned items must be unused and in their original packaging. Return postage is free for faulty items.\\n\\nThe seller added this evidence to the dispute:\\n- Our summary used the 60-day window from last year's holiday returns policy.\\n\\nPawlr's automated ruling, which is being disputed: fail. Reason: numeric_check: Numeric mismatch detected.\\n\\nDispute class: factual_error. Case: The sectionText says physical items can be returned by post within 30 days of delivery. The output states 60 days instead, so that part is inconsistent with the source. The seller note mentions a holiday returns policy but does not match the sectionText.\",\"steps_run\":[\"receipt_check\",\"evidence_intake\",\"dispute_class\",\"case_builder\",\"amount_check\",\"reviewer_case\"]}",
+            "annotations": []
+          }
+        ]
+      }
+    ],
+    "output_text": "{\"receipt_ok\":true,\"receipt_detail\":\"receipt matches\",\"disputed_ticks\":[3],\"evidence_ok\":true,\"evidence_detail\":\"Both hashes match\",\"seller_evidence_present\":true,\"dispute_class\":\"factual_error\",\"path\":\"send_to_reviewer\",\"case_items\":[{\"claim\":\"Customers can return physical items by post within 60 days of delivery.\",\"source_quote\":\"Customers return physical items by post within 30 days of delivery.\",\"seller_evidence\":\"Our summary used the 60-day window from last year's holiday returns policy.\",\"finding\":\"The output changes the return window from 30 days to 60 days, which is not supported by the sectionText. The seller note refers to a different holiday policy and does not alter the stated return period here.\"}],\"case_summary\":\"The sectionText says physical items can be returned by post within 30 days of delivery. The output states 60 days instead, so that part is inconsistent with the source. The seller note mentions a holiday returns policy but does not match the sectionText.\",\"refund_claim_text\":\"Please refund the disputed tick(s) for item 3, as the return-window statement in the output does not match the sectionText. If you can review and correct that discrepancy, I would appreciate it.\",\"amount_owed\":\"0.001\",\"paid_disputed_total\":\"0.001\",\"amount_check_ok\":true,\"reviewer_input\":\"User prompt: A paid service was asked to deliver this, for one tick of a metered session:\\nTask: Summarise each section of the supplied document.\\nSection to summarise: \\\"Returns\\\".\\nAgreed rule: The output must summarise the named section only, using only that section's text, and contain only the summary..\\nAgreed length: 1 to 3 sentences.\\n\\nText of section \\\"Returns\\\" (the buyer's own copy, hash-checked):\\nCustomers return physical items by post within 30 days of delivery. Returned items must be unused and in their original packaging, and return postage is free for faulty items.\\n\\nAI response (the seller's delivered output for tick 3; judge whether it meets the agreed rule):\\nCustomers can return physical items by post within 60 days of delivery. Returned items must be unused and in their original packaging. Return postage is free for faulty items.\\n\\nThe seller added this evidence to the dispute:\\n- Our summary used the 60-day window from last year's holiday returns policy.\\n\\nPawlr's automated ruling, which is being disputed: fail. Reason: numeric_check: Numeric mismatch detected.\\n\\nDispute class: factual_error. Case: The sectionText says physical items can be returned by post within 30 days of delivery. The output states 60 days instead, so that part is inconsistent with the source. The seller note mentions a holiday returns policy but does not match the sectionText.\",\"steps_run\":[\"receipt_check\",\"evidence_intake\",\"dispute_class\",\"case_builder\",\"amount_check\",\"reviewer_case\"]}",
+    "usage": {
+      "input_tokens": 1377,
+      "output_tokens": 434,
+      "total_tokens": 1811,
+      "input_tokens_details": {
+        "cached_tokens": 0
+      },
+      "output_tokens_details": {
+        "reasoning_tokens": 122
+      }
+    }
+  }
+}
