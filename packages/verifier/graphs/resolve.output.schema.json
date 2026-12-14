@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["receipt_ok", "receipt_detail", "disputed_ticks", "evidence_ok", "evidence_detail", "seller_evidence_present", "dispute_class", "path", "case_items", "case_summary", "refund_claim_text", "amount_owed", "paid_disputed_total", "amount_check_ok", "reviewer_input", "steps_run"],
+  "properties": {
+    "receipt_ok": { "type": "boolean" },
+    "receipt_detail": { "type": "string" },
+    "disputed_ticks": { "type": "array", "items": { "type": "integer" } },
+    "evidence_ok": { "type": "boolean" },
+    "evidence_detail": { "type": "string" },
+    "seller_evidence_present": { "type": "boolean" },
+    "dispute_class": { "type": "string", "enum": ["delivery_failure", "factual_error", "ambiguous_evidence", "seller_added_evidence"] },
+    "path": { "type": "string", "enum": ["send_to_reviewer", "human_review"] },
+    "case_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim", "source_quote", "seller_evidence", "finding"],
+        "properties": {
+          "claim": { "type": "string" },
+          "source_quote": { "type": "string" },
+          "seller_evidence": { "type": "string" },
+          "finding": { "type": "string" }
+        }
+      }
+    },
+    "case_summary": { "type": "string" },
+    "refund_claim_text": { "type": "string" },
+    "amount_owed": { "type": "string" },
+    "paid_disputed_total": { "type": "string" },
+    "amount_check_ok": { "type": "boolean" },
+    "reviewer_input": { "type": "string" },
+    "steps_run": { "type": "array", "items": { "type": "string" } }
+  }
+}

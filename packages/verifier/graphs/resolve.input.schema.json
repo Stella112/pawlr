@@ -1,0 +1,51 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sessionId", "conditionsHash", "agreedConditionsHash", "task", "rule", "minSentences", "maxSentences", "pricePerTick", "tick", "paidTicks", "sectionName", "sectionText", "output", "agreedSourceHash", "evidenceSourceHash", "outputHashClaimed", "outputHashComputed", "proveVerdict", "proveReason", "proveQuote", "proveStep", "proveMismatches", "sellerEvidence"],
+  "properties": {
+    "sessionId": { "type": "string" },
+    "conditionsHash": { "type": "string" },
+    "agreedConditionsHash": { "type": "string" },
+    "task": { "type": "string" },
+    "rule": { "type": "string" },
+    "minSentences": { "type": "integer" },
+    "maxSentences": { "type": "integer" },
+    "pricePerTick": { "type": "string" },
+    "tick": { "type": "integer" },
+    "paidTicks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tick", "verdict", "txHash", "amount"],
+        "properties": {
+          "tick": { "type": "integer" },
+          "verdict": { "type": "string", "enum": ["pass", "fail", "unsure"] },
+          "txHash": { "type": "string" },
+          "amount": { "type": "string" }
+        }
+      }
+    },
+    "sectionName": { "type": "string" },
+    "sectionText": { "type": "string" },
+    "output": { "type": "string" },
+    "agreedSourceHash": { "type": "string" },
+    "evidenceSourceHash": { "type": "string" },
+    "outputHashClaimed": { "type": "string" },
+    "outputHashComputed": { "type": "string" },
+    "proveVerdict": { "type": "string", "enum": ["pass", "fail", "unsure"] },
+    "proveReason": { "type": "string" },
+    "proveQuote": { "type": "string" },
+    "proveStep": { "type": "string" },
+    "proveMismatches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim", "source_sentence"],
+        "properties": { "claim": { "type": "string" }, "source_sentence": { "type": "string" } }
+      }
+    },
+    "sellerEvidence": { "type": "array", "items": { "type": "string" } }
+  }
+}
