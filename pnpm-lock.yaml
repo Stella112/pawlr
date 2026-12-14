@@ -26,6 +26,9 @@ importers:
       '@pawlr/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
+      '@pawlr/seller':
+        specifier: workspace:*
+        version: link:../../packages/seller
       '@pawlr/verifier':
         specifier: workspace:*
         version: link:../../packages/verifier
