@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { ChatTransport, RawResponse } from "@pawlr/verifier";
 import { admin, paymentHeaderFor, setup } from "../../../apps/seller/test/helpers.js";
@@ -211,7 +212,8 @@ describe("spend guards", () => {
 });
 
 describe("KpassPayer output parsing (fake kpass binary prints the JSON)", () => {
-  const script = new URL("./fake-kpass.mjs", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+  // fileURLToPath decodes %20, so the path works in folders with spaces.
+  const script = fileURLToPath(new URL("./fake-kpass.mjs", import.meta.url));
   const runWith = async (json: unknown, exit: number) => {
     const f = join(mkdtempSync(join(tmpdir(), "kp-")), "out.json");
     writeFileSync(f, JSON.stringify(json));
