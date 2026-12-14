@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sessionId", "tick", "expectedTick", "conditionsHash", "agreedConditionsHash", "timestamp", "now", "maxAgeSeconds", "sectionName", "agreedSourceHash", "evidenceSourceHash", "outputHashClaimed", "outputHashComputed", "sectionText", "output", "rule", "minSentences", "maxSentences", "minKeyTerms", "keyTerms", "tickPrice", "spentSoFar", "maxSpend"],
+  "properties": {
+    "sessionId": { "type": "string" },
+    "tick": { "type": "integer" },
+    "expectedTick": { "type": "integer" },
+    "conditionsHash": { "type": "string" },
+    "agreedConditionsHash": { "type": "string" },
+    "timestamp": { "type": "string" },
+    "now": { "type": "string" },
+    "maxAgeSeconds": { "type": "integer" },
+    "sectionName": { "type": "string" },
+    "agreedSourceHash": { "type": "string" },
+    "evidenceSourceHash": { "type": "string" },
+    "outputHashClaimed": { "type": "string" },
+    "outputHashComputed": { "type": "string" },
+    "sectionText": { "type": "string" },
+    "output": { "type": "string" },
+    "rule": { "type": "string" },
+    "minSentences": { "type": "integer" },
+    "maxSentences": { "type": "integer" },
+    "minKeyTerms": { "type": "integer" },
+    "keyTerms": { "type": "array", "items": { "type": "string" } },
+    "tickPrice": { "type": "string" },
+    "spentSoFar": { "type": "string" },
+    "maxSpend": { "type": "string" }
+  }
+}
