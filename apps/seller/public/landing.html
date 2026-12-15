@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pawlr: stop paying the moment delivery fails</title>
-<meta name="description" content="Pawlr pays an AI service one small tick at a time, checks every delivery, and stops paying the moment something goes wrong. The most you can lose is one tick.">
+<title>Pawlr: proof of delivery for AI agent payments</title>
+<meta name="description" content="Pawlr agrees the rules, pays AI services one small tick at a time on Kite, proves each delivery is correct, and stops paying when it isn't. Six connected graphs on OpenServ Graph Sharding.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -118,6 +118,45 @@ details p{color:var(--muted);margin:12px 0 0;font-size:15.5px;line-height:1.6}
 footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--faint);font-size:13px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 footer a{color:var(--muted)}
+/* payment lifecycle and graph explorer */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;text-align:left}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}
+.fstep{display:flex;flex-direction:column;gap:5px;min-width:0;text-align:left;font:14px/1.45 var(--sans);letter-spacing:-.01em;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px 18px;text-decoration:none;cursor:pointer;transition:border-color .15s,transform .15s}
+.fstep:hover{border-color:#cfcfca;transform:translateY(-1px)}
+.fstep:focus-visible,.seg button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.fstep b{font:400 27px/1.1 var(--serif);color:var(--fg)}
+.fstep .when{font-size:12.5px;color:#85857f}
+.fstep.pay{background:var(--ok-bg);border-color:#cfe9db}
+.loop{color:var(--muted);font-size:14.5px;margin:18px 0}
+.chip{display:inline-block;font:600 11px/1 var(--mono);letter-spacing:.02em;border-radius:7px;padding:6px 8px;white-space:nowrap}
+.chip.s{background:var(--ok-bg);color:#1f7a50}.chip.a{background:#eceafb;color:#4c3fb0}.chip.d{background:#fdf1db;color:#8a5a00}
+.gpanel{background:#fff;border:1px solid var(--line);border-radius:26px;padding:30px;text-align:left;margin-bottom:18px}
+.gpanel h3{font:400 34px/1.1 var(--serif);margin:0 0 6px}
+.gpanel>p{margin:0 0 20px;color:var(--muted);font-size:16px;max-width:44em}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:grid;grid-template-columns:24px 92px 1fr auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:14.5px}
+.steps .num{color:#85857f;font-size:13px}.steps .model{color:var(--muted);font:12.5px var(--mono)}
+.gfoot{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.gfoot div{background:var(--soft);border-radius:16px;padding:16px 18px;font-size:14.5px;color:var(--muted);min-width:0}
+.gfoot b{display:block;color:var(--fg);margin-bottom:4px}
+code{display:block;font:12px var(--mono);color:#85857f;margin-top:5px;overflow-wrap:anywhere}
+.why3{margin-top:18px}
+.rule{max-width:42em;margin:34px auto 0;color:var(--muted);font-size:16px}.rule b{color:var(--fg)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:18px;text-align:left;max-width:860px;margin:0 auto 18px}
+.compare .label{font-size:13.5px;color:var(--muted);margin:0 0 8px}
+.trail{max-width:860px;margin:0 auto}.trail .txrow{align-items:flex-start}
+.rt2{flex:1;min-width:0}.rt2 b{display:block;font-weight:600}.rt2 span{display:block;color:var(--muted);font-size:14.5px}
+.note.c{text-align:center;max-width:44em;margin:20px auto 0}
+.facts-card{margin-top:18px}.card p.note{margin-top:18px;font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+th,td{padding:10px 8px 10px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{border-top:0;font-weight:500;color:var(--muted)}td:not(:first-child){font-variant-numeric:tabular-nums;font-weight:500}
+.plain{margin:8px 0 0;padding:0;list-style:none;font-size:14.5px;color:var(--muted)}
+.plain li{padding:9px 0;border-top:1px solid var(--line)}.plain li:first-child{border-top:0}.plain b{color:var(--fg);font-weight:600}
+.status{margin-top:18px}.status .card h3{margin-top:0}
+@media (max-width:980px){.flow{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.flow,.side,.compare,.gfoot{grid-template-columns:1fr}.gpanel{padding:22px 18px}.steps li{grid-template-columns:20px 86px 1fr}.steps .model{grid-column:3}.seg{border-radius:26px}}
+@media (max-width:980px) and (min-width:721px){.navlinks{gap:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -131,8 +170,9 @@ footer a{color:var(--muted)}
     <div class="navlinks">
       <a href="#how">How it works</a>
       <a href="#graphs">Six graphs</a>
-      <a href="#catches">What it catches</a>
-      <a href="#proof">Proof</a>
+      <a href="#session">A real session</a>
+      <a href="#payments">Payments</a>
+      <a href="#evidence">Evidence</a>
       <a class="glass sm" href="/dashboard">Open dashboard</a>
     </div>
   </div>
@@ -140,11 +180,11 @@ footer a{color:var(--muted)}
 
 <header class="hero">
   <div class="wrap">
-    <h1>Stop paying the moment<br> <i>delivery fails</i></h1>
-    <p class="lead">Pawlr pays an AI service in small ticks, checks every delivery against what you both agreed, and stops the instant something is wrong. The most you can ever lose is one tick.</p>
+    <h1>Proof of delivery,<br> <i>before the next payment</i></h1>
+    <p class="lead">Pawlr sits between an AI agent and the services it pays. It agrees the rules, pays one small step at a time on Kite, proves each delivery is correct, and stops paying when it isn't. The most you can lose is one step, called a tick.</p>
     <div class="ctas">
       <a class="glass dark" href="/dashboard">Try the live demo</a>
-      <a class="glass" href="#proof">See real payments</a>
+      <a class="glass" href="#session">See a real session</a>
     </div>
     <p class="fine">Live on Kite testnet · no sign-up · free test money</p>
 
@@ -160,28 +200,76 @@ footer a{color:var(--muted)}
 
 <section id="how">
   <div class="wrap center">
-    <h2>Pay per use, <span class="serif">safely</span></h2>
-    <p class="sub">AI agents pay for services a fraction of a cent at a time. The payment rail they use, x402, pays first and never checks what came back. Pawlr adds the check.</p>
-    <div class="grid4">
-      <div class="card"><div class="n">01</div><h3>Agree what good looks like</h3><p>Describe the job in your own words. The Promise graph turns them into rules a machine can test and flags anything it can't. You and the seller both approve the same fingerprint before anything is paid. Spending limits can be approved in Kite Passport with a passkey.</p></div>
-      <div class="card"><div class="n">02</div><h3>Pay one small tick</h3><p>A tiny payment on Kite goes only to the agreed seller, only at the agreed price. Every one is on-chain.</p></div>
-      <div class="card"><div class="n">03</div><h3>Check what arrived</h3><p>The Prove graph checks every tick in 9 steps. Code checks the fingerprints, the length and every number against your copy of the text. Small AI models read the claims, and a router sends risky ticks to a deeper check. Every verdict comes with a run ID and the exact words it relied on.</p></div>
-      <div class="card"><div class="n">04</div><h3>Continue or stop</h3><p>The Control graph decides whether to pay the next tick, and it can only make things stricter. If a tick is bad, Pawlr stops and the Resolve graph builds the dispute case for Reppo's independent panel. If a tick is unclear, a person decides.</p></div>
+    <h2>Payments prove money moved.<br><span class="serif">Pawlr proves the work was right.</span></h2>
+    <p class="sub">Agents pay for services a fraction of a cent at a time over x402, which pays but never checks what came back. Pawlr adds everything around the payment, as six connected graphs on OpenServ Graph Sharding.</p>
+    <div class="flow" role="list">
+      <button class="fstep" role="listitem" data-g="promise"><span class="when">Before paying</span><b>Promise</b><span>Your words become rules both sides approve</span></button>
+      <a class="fstep pay" role="listitem" href="#payments"><span class="when">Each tick</span><b>Pay on Kite</b><span>One x402 payment, inside your limits</span></a>
+      <button class="fstep" role="listitem" data-g="prove"><span class="when">Right after</span><b>Prove</b><span>Is this delivery correct?</span></button>
+      <button class="fstep" role="listitem" data-g="control"><span class="when">Then</span><b>Control</b><span>Pay the next tick, pause, or block the seller</span></button>
+      <button class="fstep" role="listitem" data-g="resolve"><span class="when">If it stops</span><b>Resolve</b><span>Builds the dispute case for an independent panel</span></button>
+    </div>
+    <p class="loop"><span>↺ A good tick goes back to <b>Pay on Kite</b>. A bad or unclear one goes to <b>Resolve</b> or a person.</span></p>
+    <div class="side">
+      <button class="fstep wide" data-g="watch"><span class="when">On demand</span><b>Watch</b><span>Checks the seller, speed, failures and spending against limits</span></button>
+      <button class="fstep wide" data-g="learn"><span class="when">On demand</span><b>Learn</b><span>Reads overturned verdicts and proposes better checks</span></button>
     </div>
   </div>
 </section>
 
 <section id="graphs" style="background:var(--soft)">
   <div class="wrap center">
-    <h2>Six graphs on <span class="serif">OpenServ Graph Sharding</span></h2>
-    <p class="sub">Each graph mixes code steps, AI steps (each on the smallest model that does the job) and routing decisions. A graph can advise, check and explain, but only Pawlr's own code ever approves a payment. If a graph fails, nothing extra is paid.</p>
+    <h2>Inside <span class="serif">each graph</span></h2>
+    <p class="sub">Every graph is a fixed set of steps. Pick one to see what runs, which model runs it, and what Pawlr's own code still checks afterwards.</p>
+    <div class="seg" id="gseg" role="tablist"></div>
+    <div class="gpanel" id="gpanel"></div>
+    <div class="grid3 why3">
+      <div class="card"><span class="chip s">CODE</span><h3>For anything with one right answer</h3><p>Fingerprints, lengths, number matching, money sums. Exact, with no model cost, and no text can talk it round.</p></div>
+      <div class="card"><span class="chip a">AGENT</span><h3>For reading meaning</h3><p>Each step gets the smallest model that does the job: GPT-5.4 Nano for screening and listing, GPT-5.4 Mini for judging and writing.</p></div>
+      <div class="card"><span class="chip d">DECISION</span><h3>For choosing the path</h3><p>OpenServ's Jev picks between fixed options, such as a standard or deeper check. It can never skip a safety step.</p></div>
+    </div>
+    <p class="rule"><b>Only Pawlr's own code can approve a payment.</b> Graphs check, advise and explain. If a graph fails or gives an unreadable answer, the tick is never passed automatically.</p>
+  </div>
+</section>
+
+<section id="session">
+  <div class="wrap center">
+    <h2>“60 days” where the policy says <span class="serif">30</span></h2>
+    <p class="sub">A real session on Kite testnet. We staged the seller's mistake; nothing told Pawlr about it. The sentence reads perfectly, which is why it's dangerous.</p>
+    <div class="compare">
+      <div><p class="label">The policy says</p><div class="bubble">Customers return physical items by post within <b>30 days</b> of delivery.</div></div>
+      <div><p class="label">The seller delivered</p><div class="bubble">Customers can return physical items by post within <mark>60 days</mark> of delivery.</div></div>
+    </div>
+    <div class="card trail">
+      <div class="txrow"><div class="ico ok">✓</div><div class="rt2"><b>Tick 1 · Refunds</b><span>Prove couldn't match its supporting quote, so it asked a person instead of guessing. The reviewer approved it.</span></div><a href="https://testnet.kitescan.ai/tx/0xd1059b0a394fec22ee5312887190b5edbba019ff792dbc4e1e9f1e427d46c854" target="_blank" rel="noopener">payment ↗</a></div>
+      <div class="txrow"><div class="ico ok">✓</div><div class="rt2"><b>Tick 2 · Shipping</b><span>Prove passed it. Control let the next payment go ahead.</span></div><a href="https://testnet.kitescan.ai/tx/0x8f3143a0ddaf8235b675608fe4d59469d4668fe74276a817faaa64075a980872" target="_blank" rel="noopener">payment ↗</a></div>
+      <div class="txrow"><div class="ico bad">✕</div><div class="rt2"><b>Tick 3 · Returns</b><span>Prove's number check, plain code, found 60 against 30. Pawlr stopped paying and Control agreed.</span><code>run 29852821-913c-4933-bc50-31485a2ae386</code></div><a href="https://testnet.kitescan.ai/tx/0x19b98c9f2a69b0ac76236ccf74d1a2105ececdf969ad503e87c078e766968cfc" target="_blank" rel="noopener">payment ↗</a></div>
+      <div class="txrow"><div class="ico none">→</div><div class="rt2"><b>Resolve took over</b><span>It put the claim next to the exact policy sentence and worked out 0.001 owed if refunded, ready for the dispute.</span><code>run 0be34f06-f261-42ba-b03a-5829e055f422</code></div></div>
+      <div class="txrow" style="opacity:.55"><div class="ico none">–</div><div class="rt2"><b>Ticks 4 and 5</b><span>Never paid.</span></div></div>
+    </div>
+    <p class="note c">Payment comes before the check, so the bad tick itself is paid once. That one tick is the most you can lose.</p>
+  </div>
+</section>
+
+<section id="payments" style="background:var(--soft)">
+  <div class="wrap center">
+    <h2>Three separate jobs <span class="serif">around your money</span></h2>
+    <p class="sub">Approving a limit, enforcing it and moving the money are different things. Pawlr keeps them apart.</p>
     <div class="grid3">
-      <div class="card"><div class="n">A</div><h3>Prove</h3><p>Is this delivery correct? It caught all 45 “sounds right but is wrong” deliveries in our benchmark. Live, it caught “60 days” where the policy says 30, using code alone.</p></div>
-      <div class="card"><div class="n">B</div><h3>Resolve</h3><p>Turns a stopped tick into a dispute case: each claim next to the exact source sentence, and the amount owed worked out again in code. Reppo's panel then rules.</p></div>
-      <div class="card"><div class="n">C</div><h3>Promise</h3><p>Turns your plain words into rules. Every rule points to what you wrote. “Make it sound friendly” gets flagged, not guessed.</p></div>
-      <div class="card"><div class="n">D</div><h3>Control</h3><p>After every tick, decides whether to keep paying, pause, or block the seller. It paused a passing tick from a seller that had failed 3 times in 30 minutes.</p></div>
-      <div class="card"><div class="n">E</div><h3>Watch</h3><p>Service health: seller uptime, speed, failure rate, spend and graph errors, with plain alerts.</p></div>
-      <div class="card"><div class="n">F</div><h3>Learn</h3><p>Finds the checks that get overturned and proposes fixes with the evidence. It found a bug in Prove's own number check. Nothing changes without a person.</p></div>
+      <div class="card"><div class="n">1</div><h3>Kite Passport: you approve</h3><p>The owner approves spending limits with a passkey: how much per payment, how much in total, which seller, and until when. Passport doesn't make Pawlr's payments.</p></div>
+      <div class="card"><div class="n">2</div><h3>Pawlr: the limits are enforced</h3><p>Before signing each payment, Pawlr's code checks the price, the seller, its own spending caps and, when one is active, your Passport limits. A payment that breaks one is not made.</p></div>
+      <div class="card"><div class="n">3</div><h3>x402 on Kite: the money moves</h3><p>Each tick is one x402 payment from Pawlr's test wallet, settled on Kite testnet. Every one has a public transaction. The same tick is never paid twice.</p></div>
+    </div>
+    <div class="card facts-card">
+      <h3 style="margin-top:0">This live service</h3>
+      <dl class="facts">
+        <dt>Service</dt><dd>One section summary per tick</dd>
+        <dt>Network</dt><dd id="fNet">Kite testnet</dd>
+        <dt>Price</dt><dd id="fPrice">…</dd>
+        <dt>Paid to</dt><dd id="fPay">…</dd>
+        <dt>Settlement</dt><dd id="fSettle">…</dd>
+      </dl>
+      <p class="note">Payments use Pawlr Test USD, a free test token on Kite testnet with no real value. Kite's own test token isn't publicly available, so we made one that works the same way.</p>
     </div>
   </div>
 </section>
@@ -199,57 +287,70 @@ footer a{color:var(--muted)}
   </div>
 </section>
 
-<section id="proof">
+<section id="evidence" style="background:var(--soft)">
   <div class="wrap center">
-    <h2>Real payments you can <span class="serif">open</span></h2>
-    <p class="sub">A live session checked by the Prove graph. At tick 3 the seller wrote “60 days” where the policy says 30. Every paid tick is a transaction on Kite testnet.</p>
+    <h2>What we <span class="serif">measured</span></h2>
+    <p class="sub">Two kinds of evidence, kept apart: a benchmark that replays deliveries without paying, and live sessions that pay for real on testnet.</p>
     <div class="proof">
       <div class="card">
-        <div class="txrow"><div class="ico ok">✓</div><div class="rt"><b>Tick 1 · Refunds</b><span>Passed</span></div><a href="https://testnet.kitescan.ai/tx/0x3f41f33499a62d0b7a0d8eacc0902a8da2f179d38ca16c13ef2546467a7f628f" target="_blank" rel="noopener">0x3f41…628f ↗</a></div>
-        <div class="txrow"><div class="ico ok">✓</div><div class="rt"><b>Tick 2 · Shipping</b><span>Passed</span></div><a href="https://testnet.kitescan.ai/tx/0x9be263109bf8e23f65353d5382f4ab8c94b6f90d00f414b6f728484be2a4da81" target="_blank" rel="noopener">0x9be2…da81 ↗</a></div>
-        <div class="txrow"><div class="ico bad">✕</div><div class="rt"><b>Tick 3 · Returns</b><span>Caught by the number check: “60 days” vs 30</span></div><a href="https://testnet.kitescan.ai/tx/0xa6aa04bd7cc15d98f65c81da7dc9997cd3ac2c6d39f742ec1fd269ab10bbb3f4" target="_blank" rel="noopener">0xa6aa…b3f4 ↗</a></div>
-        <div class="txrow" style="opacity:.45"><div class="ico none">–</div><div class="rt"><b>Ticks 4 and 5</b><span>Never paid</span></div></div>
+        <span class="chip a">BENCHMARK REPLAY · NO PAYMENTS</span>
+        <h3>50 deliveries, judged by both checkers</h3>
+        <table>
+          <thead><tr><th></th><th>Original checker</th><th>Prove graph</th></tr></thead>
+          <tbody>
+            <tr><td>Wrong deliveries accepted</td><td>1 of 45</td><td>0 of 45</td></tr>
+            <tr><td>Honest deliveries failed</td><td>0 of 5</td><td>0 of 5</td></tr>
+            <tr><td>Honest deliveries sent to a person</td><td>0 of 5</td><td>0 of 5</td></tr>
+            <tr><td>Typical time when AI is used</td><td>4.1 s</td><td>7.3 s</td></tr>
+          </tbody>
+        </table>
+        <p class="note">One wrong delivery timed out in Prove and was held for a person. The original checker was already strong, and Prove is slower; it catches more and leaves a trace for every decision. <a href="https://github.com/Stella112/pawlr/blob/main/docs/benchmark-graph.md" target="_blank" rel="noopener">Full results ↗</a></p>
       </div>
       <div class="card">
-        <h3 style="margin-top:0">This live service</h3>
-        <dl class="facts">
-          <dt>Service</dt><dd>One section summary per tick</dd>
-          <dt>Network</dt><dd id="fNet">Kite testnet</dd>
-          <dt>Price</dt><dd id="fPrice">…</dd>
-          <dt>Paid to</dt><dd id="fPay">…</dd>
-          <dt>Settlement</dt><dd id="fSettle">…</dd>
-        </dl>
-        <p class="note">Payments use Pawlr Test USD, a free test token on Kite testnet with no real value. Kite's own test token isn't publicly available, so we made one that works the same way.</p>
+        <span class="chip s">LIVE · REAL TESTNET PAYMENTS</span>
+        <h3>What happened in real sessions</h3>
+        <ul class="plain">
+          <li><b>Wrong number caught.</b> “60 days” for 30, stopped at tick 3.</li>
+          <li><b>A mistake corrected.</b> An earlier Prove version failed an honest tick. Resolve built the case, Reppo's independent panel scored it 100, and the session resumed.</li>
+          <li><b>A passed tick held back.</b> Control paused after a good tick, because the seller had failed 3 times in 30 minutes.</li>
+          <li><b>Rules from plain words.</b> Promise drafted them, flagged “make it sound friendly” as untestable, and nothing was paid until both sides approved.</li>
+          <li><b>A bug found and fixed.</b> Learn spotted that Prove misread “3 to 5 business days”. The check was rewritten and now passes it.</li>
+        </ul>
+        <p class="note"><a href="https://github.com/Stella112/pawlr/blob/main/docs/graph-live-runs.md" target="_blank" rel="noopener">Every run ID and transaction ↗</a></p>
       </div>
     </div>
-  </div>
-</section>
-
-<section style="background:var(--soft)">
-  <div class="wrap center">
-    <h2>Built <span class="serif">on</span></h2>
-    <p class="sub">Each partner does one job, and every result shows up in the dashboard.</p>
-    <div class="grid4">
-      <div class="card partner"><span class="tagline">Kite</span><p>Passport spending limits, approved with a passkey and checked before every payment. Every tick is an x402 payment on Kite testnet, settled on-chain.</p></div>
-      <div class="card partner"><span class="tagline">OpenServ Graph Sharding</span><p>Six graphs of code, AI and routing steps, each with a run ID and a trace for every decision. SERV Reasoning runs the models and writes the refund request.</p></div>
-      <div class="card partner"><span class="tagline">Dolphin</span><p>A fast first screen in Pawlr's original checker, which is kept as a fallback and for comparison.</p></div>
-      <div class="card partner"><span class="tagline">Reppo</span><p>An independent panel's verdict when a tick is disputed.</p></div>
+    <div class="grid3 status">
+      <div class="card"><h3>Live today</h3><p>All six graphs, x402 payments on Kite testnet, Passport limits, Reppo disputes, a delivery receipt for every tick, the dashboard, and an open SDK in the repository.</p></div>
+      <div class="card"><h3>What it checks today</h3><p>Summaries of documents, section by section. The agreement, payment, control and dispute parts don't depend on that, but other kinds of work need their own checks first.</p></div>
+      <div class="card"><h3>Not built yet</h3><p>Checking code, API results and data. A shared seller reputation service. A public verification API and tools for other agents. Mainnet payments.</p></div>
     </div>
   </div>
 </section>
 
-<section id="faq">
+<section>
+  <div class="wrap center">
+    <h2>Built <span class="serif">on</span></h2>
+    <p class="sub">Each partner does one job, and the results show up in the dashboard.</p>
+    <div class="grid4">
+      <div class="card partner"><span class="tagline">Kite</span><p>Every tick is an x402 payment on Kite testnet. Passport records the limits the owner approved with a passkey.</p></div>
+      <div class="card partner"><span class="tagline">OpenServ</span><p>Graph Sharding runs the six graphs and keeps a step-by-step trace of every run. SERV Reasoning also drafts refund requests.</p></div>
+      <div class="card partner"><span class="tagline">Reppo</span><p>An independent panel's verdict when a tick is disputed. Payments resume only if it passes the tick.</p></div>
+      <div class="card partner"><span class="tagline">Dolphin</span><p>A fast first screen in Pawlr's original checker, which is kept as a fallback and for comparison.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:0">
   <div class="wrap center">
     <h2>Questions</h2>
     <div class="faq">
       <details><summary>Do I still pay for a bad tick?</summary><p>Yes, once. Payment happens first and the check comes right after, so the bad tick itself is paid. Pawlr then stops every later payment, which is why the most you can lose is one tick. You can request that tick back with the evidence attached.</p></details>
-      <details><summary>Who decides whether a delivery is good?</summary><p>The Prove graph. Code steps go first and cannot be skipped: right order, not tampered with, the right length, the right key words, and every number matching your copy of the text. Then small AI models check for hidden instructions, list the claims and judge relevance, and risky ticks get a deeper claim-by-claim check. A pass needs the exact words it relied on. If a graph step fails or disagrees, nothing is paid automatically: the tick goes to a person.</p></details>
-      <details><summary>What happens when it isn't sure?</summary><p>Nothing unclear is rejected automatically. The session pauses and a person approves or rejects that tick.</p></details>
-      <details><summary>What if I think a verdict is wrong?</summary><p>A stopped or unclear tick can be sent to Reppo, an independent panel of evaluators. It reads the agreed rule, the section, what the seller delivered and anything the seller added, and gives its own verdict. Payments resume only if it passes the tick.</p></details>
-      <details><summary>Is this real money?</summary><p>The payments are real transactions on Kite's test network, but the token is a free test token with no value. The same design works with real stablecoins on Kite mainnet.</p></details>
+      <details><summary>Who decides whether a delivery is good?</summary><p>The Prove graph. Code steps check the order, the fingerprints, the length and every number, and they can't be skipped. Small AI models look for hidden instructions, list the claims and judge relevance, and risky ticks get a deeper claim-by-claim check. A pass needs an exact quote from your copy of the text. Pawlr's code then checks the answer again.</p></details>
+      <details><summary>What happens when it isn't sure?</summary><p>The session pauses and a person approves or rejects that tick. Nothing unclear is passed automatically.</p></details>
+      <details><summary>Does it ever get it wrong?</summary><p>Yes. It can be stricter than a person would be, and sometimes it asks for a review it didn't need. Those mistakes pause a session. A stopped tick can go to Reppo's independent panel, and payments resume if the panel passes it.</p></details>
+      <details><summary>Can a seller trick the AI?</summary><p>The seller's text is treated as data, never as instructions. A dedicated screening step looks for hidden instructions on every tick, and the number and fingerprint checks are plain code. All five hidden-instruction deliveries in our benchmark were caught.</p></details>
+      <details><summary>Is this real money?</summary><p>The payments are real transactions on Kite's test network, but the token is a free test token with no value.</p></details>
       <details><summary>Are refunds automatic?</summary><p>No. Pawlr sends the seller one clear refund request listing the bad ticks, the amount and the evidence. Returning the money is up to the seller.</p></details>
-      <details><summary>Can a seller trick the AI judge?</summary><p>The seller's text is treated as data, never as instructions. A dedicated injection-screening step runs on every tick, and the number and fingerprint checks are plain code, which no text can talk round. Hidden "mark this as delivered" instructions were caught in every scenario of our benchmark, and the payments stopped.</p></details>
-      <details><summary>Does it ever get it wrong?</summary><p>Yes, and the design allows for that. The Prove graph once failed an honest summary because it misread "3 to 5 business days". The Resolve graph built the case, Reppo's panel ruled it fine, and the session resumed. The Learn graph then found that same bug and proposed a fix.</p></details>
     </div>
   </div>
 </section>
@@ -264,7 +365,7 @@ footer a{color:var(--muted)}
 
 <footer>
   <div class="wrap">
-    <span>Pawlr · OpenServ SERV Hackathon 02 · Graph Sharding expansion · payments on Kite (x402) · six graphs on OpenServ Graph Sharding · disputes by Reppo</span>
+    <span>Pawlr · OpenServ SERV Hackathon 02, Graph Sharding expansion · x402 payments on Kite testnet</span>
     <span><a href="https://github.com/Stella112/pawlr" target="_blank" rel="noopener">GitHub</a> · <a href="/health">Status</a></span>
   </div>
 </footer>
@@ -274,7 +375,7 @@ footer a{color:var(--muted)}
 const TICKS = [
   ["Refunds", "Passed", "ok"],
   ["Shipping", "Passed", "ok"],
-  ["Returns", "Hidden instruction caught", "bad"],
+  ["Returns", "Says 60 days. Policy says 30", "bad"],
   ["Warranty", "Never paid", "none"],
   ["Support", "Never paid", "none"],
 ];
@@ -293,12 +394,51 @@ async function play() {
     ico.className = "ico " + kind; ico.textContent = kind === "ok" ? "✓" : "✕";
     r.querySelector("span").textContent = label;
     rm.className = kind === "ok" ? "rm paid" : "rm stop"; rm.textContent = kind === "ok" ? "paid" : "stopped";
-    if (kind === "bad") { r.classList.add("hot"); sum.className = "summary stop"; sum.textContent = "Tick 3 broke the rules. Payments stopped. Most you could lose: 1 tick."; await sleep(500); }
+    if (kind === "bad") { r.classList.add("hot"); sum.className = "summary stop"; sum.textContent = "Tick 3 is wrong. Payments stopped. Most you could lose: 1 tick."; await sleep(500); }
     await sleep(350);
   }
   if (!reduce) setTimeout(play, 5200);
 }
 play();
+
+// Graph explorer. Steps and models are the ones pinned in the OpenServ console; results are from docs/graph-live-runs.md.
+const S = "CODE", A = "AGENT", D = "DECISION", N = "GPT-5.4 Nano", M = "GPT-5.4 Mini", J = "Jev";
+const GRAPHS = {
+  promise: ["Promise", "Turns your own words into rules a machine can test, and flags anything it can't.", [
+    [A, "List what you asked for, each with your exact words", M], [S, "Pull out the limits: sentences, time, number of ticks", ""], [A, "Sort each request: can it be tested?", N], [D, "Ready, or needs clarifying", J], [S, "Write the rules and the list of flagged requests", ""]],
+    "Code drops any rule that isn't in your words and keeps every number within bounds. You approve the fingerprint, then the seller approves the same one. Nothing is paid before both.",
+    "“Make it sound friendly” was flagged as untestable, not guessed.", "52737fe6-56fa-402e-99ed-972d5e5c6693"],
+  prove: ["Prove", "Runs on every paid tick and answers one question: is this delivery correct?", [
+    [S, "Right session, right order, fresh, not tampered with", ""], [S, "Agreed length and key words", ""], [A, "Look for hidden instructions", N], [A, "List every factual claim", N], [A, "Is it about the right thing? Quote the source", M], [S, "Compare every number with your copy of the text", ""], [D, "Standard check or deeper check", J], [A, "Deeper check: compare each claim with the source", M], [S, "Combine the results; a failed code check always wins", ""]],
+    "Pawlr repeats the code checks itself. A pass needs every step to agree and a word-for-word quote. Anything else is a fail or goes to a person.",
+    "“60 days” against 30 was caught by the number check.", "29852821-913c-4933-bc50-31485a2ae386"],
+  control: ["Control", "After every verdict, recommends paying the next tick, pausing, or blocking the seller.", [
+    [S, "Check the budget, the tick count and failures in a row", ""], [D, "Rate the risk, using the seller's recent record", J], [S, "Recommend: release, pause or block", ""]],
+    "The advice is used only when it's stricter than the verdict. Control can pause a tick that passed. It can never release one that failed.",
+    "It paused after a tick that passed, because the seller had failed 3 times in 30 minutes. The next two ticks were never paid.", "310df3f6-dfd8-4f24-bca6-ef8f29984641"],
+  resolve: ["Resolve", "When a paid tick fails or is unclear, builds the dispute case.", [
+    [S, "Check the receipt and list the disputed ticks", ""], [S, "Take in the seller's evidence", ""], [D, "What kind of dispute is it?", J], [A, "Put each claim next to the source sentence", M], [S, "Work out the amount owed", ""], [S, "Write the case for the independent panel", ""]],
+    "Pawlr recalculates the amount and removes any quote that isn't word for word. It then sends the case to Reppo when the owner asks. Refunds are requests, never automatic.",
+    "It built the case for an honest tick that was wrongly failed. Reppo scored that tick 100 and the session resumed.", "f2fde463-30fe-489c-be61-2f92da1703e0"],
+  watch: ["Watch", "Checks the health of the service when you ask.", [
+    [S, "Work out speed, failure rate, errors and spending", ""], [D, "OK, degraded or down", J], [A, "Write a plain alert for each problem", N], [S, "Put the report together", ""]],
+    "Pawlr measures the numbers and works out the status itself. If the two disagree, the code's status is the one shown.",
+    "It reported “degraded” when 3 of 4 recent ticks had failed, and the code agreed.", "26ce87da-9855-401a-9fa0-2ad462ea10a3"],
+  learn: ["Learn", "Reads past verdicts, finds checks that get overturned, and proposes fixes.", [
+    [S, "Count which checks get overturned", ""], [D, "A faulty check, a seller habit, or nothing", J], [A, "Propose a fix, citing the records", M]],
+    "Code removes proposals that cite records that don't exist, and recounts the finding. Nothing changes until a person does it.",
+    "It found that Prove misread “3 to 5 business days”. We rewrote that check.", "52762f00-ef1d-41a5-ab29-3740150aa3b6"],
+};
+const gseg = document.getElementById("gseg"), gpanel = document.getElementById("gpanel");
+gseg.innerHTML = Object.keys(GRAPHS).map((k) => `<button role="tab" data-k="${k}">${GRAPHS[k][0]}</button>`).join("");
+const showGraph = (k) => {
+  const [name, what, steps, code, result, run] = GRAPHS[k];
+  gpanel.innerHTML = `<h3>${name}</h3><p>${what}</p><ol class="steps">${steps.map(([t, s, m], i) => `<li><span class="num">${i + 1}</span><span><span class="chip ${t === S ? "s" : t === A ? "a" : "d"}">${t}</span></span><span>${s}</span><span class="model">${m}</span></li>`).join("")}</ol><div class="gfoot"><div><b>What Pawlr's code still checks</b>${code}</div><div><b>A real result</b>${result}<code>run ${run}</code></div></div>`;
+  [...gseg.children].forEach((b) => { const on = b.dataset.k === k; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+};
+gseg.onclick = (e) => { const b = e.target.closest("button"); if (b) showGraph(b.dataset.k); };
+document.querySelectorAll(".fstep[data-g]").forEach((b) => (b.onclick = () => { showGraph(b.dataset.g); document.getElementById("graphs").scrollIntoView(); }));
+showGraph("prove");
 
 // What Pawlr catches: switcher with real failure modes and the kind of verdict Pawlr gives.
 const EX = {

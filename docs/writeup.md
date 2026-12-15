@@ -1,5 +1,7 @@
 # Pawlr: write-up (OpenServ SERV Hackathon Edition 02)
 
+> **First-round write-up (November 2026).** It describes the original verifier. For the six-graph version, see [description.md](description.md).
+
 **Track:** Kite
 **Live:** https://pawlr.vercel.app (landing page) · https://pawlr.vercel.app/dashboard (dashboard)
 **Code:** https://github.com/Stella112/pawlr

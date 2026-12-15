@@ -101,3 +101,16 @@ Kite Passport session `agent_session_01a27769-80cf-72c9-8aa1-daf8f8744d84`, appr
 **Earlier attempt under the same approval, `pawlr-a32f54ea-c54` (Prove v2):** tick 1 passed ([0x0b98aaa6…c6440](https://testnet.kitescan.ai/tx/0x0b98aaa654d83a4b123915e158d1bbeff7d2afebeb67c4560c7b0c8cbd2c6440)). Tick 2, an honest "3 to 5 business days" summary, was wrongly failed by v2's numeric script, run `8f787ab7-c2ff-45fb-847c-7bac3cced128` ([0xa5eb3142…a407e](https://testnet.kitescan.ai/tx/0xa5eb3142026b9aba8db4425f3b5775471c58c25d733d4b2605154ede28da407e)). This led to Prove v3: the range rule in `numeric_check` was rewritten, the same Shipping text then passed (run `ec8d69fa-4d95-4740-bc35-bf4a10838ac4`), and "60 days" still failed (run `d1a6949a-c2f5-4003-b0d9-74aa9653f5d8`).
 
 All five payments were checked on `https://rpc-testnet.gokite.ai` (blocks 0x15078ec, 0x15078ed, 0x1507905, 0x1507907, 0x1507908).
+
+## Final check: all six graphs still run (2026-12-15, after the Prove v3 change)
+
+Called from code with the saved sample inputs; no payments. All returned HTTP 200 with a valid answer.
+
+| Graph | Run ID |
+|---|---|
+| Prove v3 | `b4d14472-bd48-4796-8205-371551eb1c37` (last run of the replay benchmark) |
+| Resolve | `f162fd5f-4aa6-4775-9681-b8c99a1c3a38` |
+| Promise | `1eb22678-9282-4b3f-85e6-02d9baaeec34` |
+| Control | `427ae89e-458a-472a-b1fb-41f9f8ec0f20` |
+| Watch | `8308db22-86fc-4c9f-a762-773e1d3324e4` |
+| Learn | `3f2fff85-539f-4076-8a4d-670fb43c7e67` |

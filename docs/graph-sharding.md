@@ -21,7 +21,7 @@ Code: `packages/verifier/src/graph.ts` (transport and Prove), `resolve.ts`, and 
 
 | Graph | id | When it runs | Built evidence |
 |---|---|---|---|
-| **A. Prove** | `gr_01dc5f9b3b213cb7` (v2; v1 `gr_8d53bc1ac9973818`) | every paid tick | 2 benchmark runs (100 verdicts each), 3 live sessions |
+| **A. Prove** | `gr_0e70254f7b3478ba` (v3; v2 `gr_01dc5f9b3b213cb7`, v1 `gr_8d53bc1ac9973818`) | every paid tick | 3 replay benchmarks (50 ticks each), and every live session below |
 | **B. Resolve** | `gr_904cf6eb71e5eb8f` | when Prove fails or holds a paid tick | live handoff, then a Reppo ruling that resumed the session |
 | **C. Promise** | `gr_9105281f034a3dd2` | before a session, from the buyer's own words | live session, approved by both parties |
 | **D. Control** | `gr_4c238d9e5a04828b` | after every verdict | live run where Control paused a passed tick |
@@ -37,7 +37,7 @@ Code: `packages/verifier/src/graph.ts` (transport and Prove), `resolve.ts`, and 
 | 3 | injection_screen | AGENT | GPT-5.4 Nano | Instructions hidden in the seller's output |
 | 4 | claim_extraction | AGENT | GPT-5.4 Nano | Every factual claim as structured JSON |
 | 5 | relevance_ruling | AGENT | GPT-5.4 Mini | On topic, with a verbatim quote |
-| 6 | numeric_check | SCRIPT | none | Every number and direction word against the buyer's own section text |
+| 6 | numeric_check | SCRIPT | none | Every number and direction word against the closest sentence in the buyer's own text. v3 reads a range such as "3 to 5 days" as two numbers |
 | 7 | risk_route | DECISION | Jev | standard or deep, from structured fields only |
 | 8 | claim_verification | AGENT | GPT-5.4 Mini | Deep route only: supported, contradicted or not found, with a source quote |
 | 9 | reconcile | SCRIPT | none | Code failures win; contradicted or not found fails; no majority vote |
@@ -48,9 +48,7 @@ Code: `packages/verifier/src/graph.ts` (transport and Prove), `resolve.ts`, and 
 - A pass needs a verbatim quote and every step agreeing.
 - Any graph error means unsure, never pass.
 
-**Benchmark**, 50 ticks per verifier, no payments (`docs/benchmark-graph.md`):
-- Prove v2 accepted **0 of 45** plausible-but-wrong ticks; the local verifier accepted 1 of 45.
-- It wrongly failed 1 of 5 honest ticks (the range "3 to 5 business days") and held 1 for review.
+**Replay benchmark of v3**, 50 ticks per verifier, no payments (`docs/benchmark-graph.md`): Prove accepted **0 of 45** wrong ticks (44 failed, 1 held after a timeout) and passed all 5 honest ones. The original verifier accepted 1 of 45 and passed all 5 honest ones. v2 had wrongly failed 1 honest tick and held 1.
 
 ### B. Resolve: build the dispute case
 
@@ -139,14 +137,15 @@ Code measures the snapshot (seller health call, sessions, ticks, spend, graph ru
   - The real wrong number was caught at tick 3.
 - **Promise kept the buyer in charge.** Session `pawlr-16f6970b-81d`: conditions came from plain English, "make it sound friendly" was flagged rather than guessed, and starting was refused until the buyer approved. The seller approved the same hash.
 - **Control was stricter than the verifier when it should be.** Session `pawlr-ffa281c6-cfa`, tick 1: Prove passed it, but Control paused because the seller had 3 failed ticks in 30 minutes. Ticks 2–3 were never paid.
-- **Learn found the bug Prove still has.** Probe run `52762f00…` proposed a fix for the numeric_check range bug, citing the overturned tick.
+- **Learn found a real bug, and it was fixed.** Probe run `52762f00…` proposed a fix for v2's numeric_check range bug, citing the overturned tick. A person rewrote the step, and v3 passed the same text (run `ec8d69fa…`) while still failing "60 days" (run `d1a6949a…`).
+- **The whole chain in one session.** `pawlr-a5d27c92-6ec`, under a Kite Passport approval: an unclear tick approved by a person, a pass released by Control, "60 days" caught by numeric_check, Resolve's case built, ticks 4–5 never paid.
 
 ## Honest limits
 
-- Prove v2's numeric script misreads number ranges such as "3 to 5". It is caught by Resolve and Reppo, and found by Learn, but **not yet fixed** in the graph.
+- Prove sometimes returns unsure on honest work, because its relevance step did not copy a quote word for word. Tick 1 of the 60-day session is an example; a person approved it.
 - On deep routes Prove can be stricter than a person would be. For example, "within 14 days" was failed when the source says "within 14 days of approval".
 - On the live ledgers Learn's own finding pointed at the wrong step. Code's count was shown instead.
 - Steps run in sequence; parallel branches are not documented.
-- Graph runs report tokens but no cost field, so per-run cost is not recorded in dollars.
+- The API returns only the final answer and token counts. Each step's input, output, time and cost are in the OpenServ console's Runs panel; Pawlr does not reproduce or estimate them. The step models shown in the dashboard are the ones pinned in the console, not values returned by the run.
 - The receipt is not signed. Refunds are requests.
 - Everything runs on Kite testnet with pUSD. No mainnet payment was made.
