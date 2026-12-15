@@ -60,7 +60,7 @@ Passport does not make or block Pawlr's payments. With no active Passport sessio
 ### Live sessions: real testnet payments
 - **The 60-day session** (`pawlr-a5d27c92-6ec`, under a Passport approval). Tick 1 was unclear and a person approved it. Tick 2 passed. At tick 3, Prove's number-check script found "60 days" against 30. Payment stopped, Resolve built the case, and ticks 4–5 were never paid.
 - **A mistake corrected** (`pawlr-d83afa8e-101`). Prove v2 wrongly failed an honest tick. Resolve found the claim supported, Reppo scored it 100, and the session resumed.
-- **Control alone** (`pawlr-ffa281c6-cfa`). The tick passed, but the seller had failed 3 ticks in 30 minutes, so Control paused. The next two ticks were never paid.
+- **Control alone** (`pawlr-ffa281c6-cfa`). The tick passed, but the seller had failed 3 ticks in 30 minutes, so Control paused. The next two ticks were never paid. Those failures were staged; staged failures now count only inside their own session, while real ones count everywhere.
 - **Promise** (`pawlr-16f6970b-81d`). "Make it sound friendly" was flagged as untestable. Starting was refused until the buyer approved, and the seller approved the same fingerprint.
 - **Learn.** It found v2's misreading of "3 to 5 business days". A person rewrote the step, and v3 now reads it correctly.
 
@@ -94,4 +94,4 @@ The same 50 prepared deliveries, judged by the original verifier and by Prove v3
 - Delivery receipts are not signed. Refunds are requests, not automatic.
 
 ## Tests
-167 automated tests pass. They cover the payment caps, the no-double-payment ledger, Passport limits, and every graph's failure paths.
+168 automated tests pass. They cover the payment caps, the no-double-payment ledger, Passport limits, and every graph's failure paths.

@@ -8,7 +8,7 @@ Payments prove money moved. Pawlr proves the work was right. It agrees the rules
 - Dashboard: **https://pawlr.vercel.app/dashboard** (run a session, make the seller misbehave, see every graph's result, request a refund)
 - Full description: [docs/description.md](docs/description.md) · Graph details: [docs/graph-sharding.md](docs/graph-sharding.md) · Every live run: [docs/graph-live-runs.md](docs/graph-live-runs.md)
 - Built for the OpenServ SERV Hackathon Edition 02, **Kite track**, and its **Graph Sharding Expansion Round**.
-- Tests: `pnpm test` runs **167 tests**, all passing (3 more are skipped unless a local chain is running).
+- Tests: `pnpm test` runs **168 tests**, all passing (3 more are skipped unless a local chain is running).
 
 **What it verifies today:** summaries of documents, one section per tick, against the buyer's own copy of the text. Failures in the demo are staged with the seller's failure switch and labelled as such.
 
@@ -60,7 +60,7 @@ Session `pawlr-a5d27c92-6ec`, Kite testnet, under a Kite Passport approval. The 
 | Dispute case | Resolve paired the claim with the exact policy sentence and worked out 0.001 pUSD owed if refunded. |
 | Ticks 4–5 | **Never paid.** |
 
-Here the verdict stopped the payments. Control stopping payments by itself is a different session, `pawlr-ffa281c6-cfa`: it paused after a tick that *passed*, because the seller had failed 3 ticks in 30 minutes.
+Here the verdict stopped the payments. Control stopping payments by itself is a different session, `pawlr-ffa281c6-cfa`: it paused after a tick that *passed*, because the seller had failed 3 ticks in 30 minutes. Those earlier failures were staged. Since then, staged failures count only inside their own session, so one visitor's demo can't pause another's.
 
 ## How it works
 
@@ -121,7 +121,7 @@ Pawlr judges only against the written, hashed Delivery Conditions. Unclear ticks
 | **Enforcement** | Pawlr's buyer code | Before signing, checks payee, network, token and price against the agreement, Pawlr's own caps (`MAX_PER_TICK`, `MAX_SPEND`), and the Passport limits when a session is active. Anything over a limit is not signed (`packages/buyer/src/passport.ts`) | It does not rely on Kite to stop a payment |
 | **Execution** | x402 | Pawlr's testnet wallet signs an EIP-3009 authorization; the official x402 facilitator code settles it on Kite testnet | It does not check what was delivered |
 
-- **Current approval:** session `agent_session_01a27769-80cf-72c9-8aa1-daf8f8744d84`, approved 2026-12-15, expires 2026-12-22. Three live sessions (7 payments) have run under it. An earlier one was approved on 2026-11-15 and expired on 2026-11-22.
+- **Current approval:** session `agent_session_01a27769-80cf-72c9-8aa1-daf8f8744d84`, approved 2026-12-15, expires 2026-12-22. All live sessions since then ran under it. An earlier one was approved on 2026-11-15 and expired on 2026-11-22.
 - **With no active Passport session,** only Pawlr's own caps apply, and the dashboard says so. That was the case for the Graph Sharding sessions before 02:00 UTC on 2026-12-15.
 - **Why Passport does not pay:** `kpass session execute` refuses hosts outside Kite's service catalog (`host_not_in_executable_catalog`, captured 2026-11-13). Kite's reference also says endpoint scopes are "recorded with the session; not enforced on paid calls today". `--payer kpass` is built for when Kite lists the seller.
 

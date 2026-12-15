@@ -100,7 +100,7 @@ Code: `packages/verifier/src/graph.ts` (transport and Prove), `resolve.ts`, and 
 - It applies the advice **only when it is stricter** than the verdict.
 - A release on a failed tick is ignored.
 - block_seller needs a failed tick and code's own count at the threshold; the console then refuses new sessions for 10 minutes.
-- The seller's record comes from Pawlr's own ledgers.
+- The seller's record comes from Pawlr's own ledgers. A session with a staged failure counts only towards itself, and never blocks the seller for other visitors.
 - A person can override a Control pause for one session; Control cannot override a person.
 
 ### E. Watch: is the service healthy?

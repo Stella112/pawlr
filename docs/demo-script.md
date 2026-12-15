@@ -5,7 +5,7 @@
 **Before recording**
 - In the dashboard, check that Kite Passport says "approved with a passkey" (the current session expires on 22 December).
 - Run one practice session so the seller's summaries are cached.
-- If the seller has failed 3 or more ticks in the last 30 minutes, Control pauses even good ticks. Wait, or use that as its own clip.
+- Practice runs with a staged failure don't affect later sessions.
 - Have the admin password ready: an honest tick sometimes comes back "unclear" and needs your approval.
 - In the OpenServ console, open the Prove graph's Runs panel in another tab.
 

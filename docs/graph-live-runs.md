@@ -118,3 +118,11 @@ Called from code with the saved sample inputs; no payments. All returned HTTP 20
 **Honest paid session after the final deploy:** `pawlr-44c860e9-7b0`, 2 ticks, under the same Passport approval. Both passed and both were released by Control:
 - Refunds: Prove `298c5b79-29e6-4a83-8c39-629e4cdf32b7`, [payment](https://testnet.kitescan.ai/tx/0x6c6ed33f9b424a5ad8cc4c3f8c4642f45225530445f7a082c7f1809d108a67b0), status 1.
 - Shipping: Prove `c3214e82-0405-4476-a6f6-0b3af19b9976`, [payment](https://testnet.kitescan.ai/tx/0x5ffcad95c85fb0d89cab7120836fa6b5c441a7f51a34e9255a8a7709130737f6), status 1.
+
+## Staged failures no longer affect other visitors (2026-12-15)
+
+The Control pause in `pawlr-ffa281c6-cfa` was triggered by failures staged in *other* sessions. On a shared public demo, that let one visitor's test pause everyone. Staged failures now count only inside their own session.
+
+Check on the live server:
+- Three sessions with a staged `junk` failure: `pawlr-8447c908-6e7`, `pawlr-43de55cd-92c`, `pawlr-3720b96b-f58`. Control counted 1 recent failure in each.
+- Then an honest session, `pawlr-a91e499e-b41`. Both ticks passed and Control released both: [tick 1](https://testnet.kitescan.ai/tx/0x4d756f291ef56799a93d7a59b83e86eb95ca29aeb7d5eaba31995a4a3ac4c790) (Control `17783022-b3a3-4089-9ea4-745fff93a4d3`), [tick 2](https://testnet.kitescan.ai/tx/0xeee92a8ada7f867ea34b2fa1ec541346c97c7cbe387aaa6ee1690ca987bf5c65) (Control `666863ee-67da-4c2c-bf6c-a6c8adce67df`).
