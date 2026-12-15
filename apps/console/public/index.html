@@ -419,7 +419,9 @@ $("startBtn").onclick = async () => {
 
 async function refresh() {
   try { session = await api(`/sessions/${session.id}`); render(); } catch {}
-  if (!["running", "draft", "disputing"].includes(session.status)) { clearInterval(poll); poll = null; }
+  // Resolve keeps building its case after payments stop, so keep refreshing until it is done.
+  const building = Object.values(session.resolves || {}).some((r) => r.state === "building");
+  if (!building && !["running", "draft", "disputing"].includes(session.status)) { clearInterval(poll); poll = null; }
 }
 
 function highlight(output, quote) {
