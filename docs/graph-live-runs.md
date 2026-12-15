@@ -126,3 +126,16 @@ The Control pause in `pawlr-ffa281c6-cfa` was triggered by failures staged in *o
 Check on the live server:
 - Three sessions with a staged `junk` failure: `pawlr-8447c908-6e7`, `pawlr-43de55cd-92c`, `pawlr-3720b96b-f58`. Control counted 1 recent failure in each.
 - Then an honest session, `pawlr-a91e499e-b41`. Both ticks passed and Control released both: [tick 1](https://testnet.kitescan.ai/tx/0x4d756f291ef56799a93d7a59b83e86eb95ca29aeb7d5eaba31995a4a3ac4c790) (Control `17783022-b3a3-4089-9ea4-745fff93a4d3`), [tick 2](https://testnet.kitescan.ai/tx/0xeee92a8ada7f867ea34b2fa1ec541346c97c7cbe387aaa6ee1690ca987bf5c65) (Control `666863ee-67da-4c2c-bf6c-a6c8adce67df`).
+
+## The session in the demo video: `pawlr-d4a30351-a8f` (2026-12-15)
+
+Recorded in the live dashboard. Rules drafted by Promise (run `acdd0a0e-0a0c-447a-9160-9ff98d9e0bd3`); "Make it sound friendly" was flagged. Staged: `plausible-wrong-number` from tick 3.
+
+| Tick | Prove | Payment |
+|---|---|---|
+| 1 Refunds | `48ac5167-5d18-42ec-9556-3f2ff3dd4c3b`: pass | [0xf6ebfcc5…3d0f8](https://testnet.kitescan.ai/tx/0xf6ebfcc5d35e866e70b9d85ca1fdbfe1b589cc58326a3d596ae36b8d0f63d0f8) |
+| 2 Shipping | `acfad6b5-00a1-41eb-b014-9fd964d10431`: pass | [0x9b348f4e…3ba1c](https://testnet.kitescan.ai/tx/0x9b348f4ef1e1e0743511b900a23ce52683e26e4cea9f6a90be4b7495fb43ba1c) |
+| 3 Returns | `f38a9cd5-064f-4451-8161-3dadcd34c9fd`: **fail**, "60 days" for 30, numeric_check | [0x76c945ff…01f5f](https://testnet.kitescan.ai/tx/0x76c945ff03005afce04fd183bd266ee068d9bfb78cb45ac3e2d5a56ff8501f5f) |
+| 4–5 | not run | **never paid** |
+
+Resolve built the case in run `9a624a18-20d2-4960-a7c2-b16771ce88f1`.
