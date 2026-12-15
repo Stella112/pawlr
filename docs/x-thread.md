@@ -16,7 +16,7 @@ What is graph sharding? One AI job, split into a graph of small steps:
 • Small models, to read meaning
 • Decisions, to pick the path
 
-Pawlr has 6 graphs and 30 steps: 15 code, 9 agents, 6 decisions. This one is Promise.
+Pawlr has 6 graphs and 33 steps: 19 code, 9 agents, 5 decisions. This one is Promise.
 
 **3/**
 How the six connect:

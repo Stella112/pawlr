@@ -108,7 +108,7 @@ Code: `packages/verifier/src/graph.ts` (transport and Prove), `resolve.ts`, and 
 | # | Step | Type | Model | Work |
 |---|---|---|---|---|
 | 1 | metrics | SCRIPT | none | p50 and p95 tick latency, failure rate, graph error rate, spend against caps |
-| 2 | status | DECISION | Jev | ok, degraded or down, plus the breaches |
+| 2 | status | SCRIPT | none | ok, degraded or down, plus the breaches. The prompt asked for a decision; the generator built it as code |
 | 3 | alert_text | AGENT | GPT-5.4 Nano | One plain sentence per breach |
 | 4 | assemble_response | SCRIPT | none | Added by the generator |
 
@@ -121,6 +121,8 @@ Code measures the snapshot (seller health call, sessions, ticks, spend, graph ru
 | 1 | aggregate | SCRIPT | none | Per Prove step: flagged, overturned, overturn rate |
 | 2 | pattern_class | DECISION | Jev | check_bug, seller_pattern or none, plus the focus step |
 | 3 | propose_fix | AGENT | GPT-5.4 Mini | Concrete rule changes, each citing real record IDs |
+
+The console counts 6 steps in this graph: 1 agent, 1 decision and 4 scripts. A run reports only the three named above; the generator added the other scripts.
 
 **What buyer code adds:**
 - It drops any proposal that cites records that don't exist, or an example that isn't in them.

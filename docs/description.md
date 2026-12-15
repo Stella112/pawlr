@@ -26,8 +26,10 @@ All six run on OpenServ Graph Sharding. Each has real runs with run IDs.
 | **Prove** | Is this delivery correct? Runs on every paid tick | 9: 4 agent, 4 script, 1 decision |
 | **Control** | Release, pause or block the seller | 3: 2 script, 1 decision |
 | **Resolve** | Builds the dispute case and the amount owed | 6: 1 agent, 4 script, 1 decision |
-| **Watch** | Service health against limits, on demand | 4: 1 agent, 2 script, 1 decision |
-| **Learn** | Finds weak checks and proposes fixes, on demand | 3: 1 agent, 1 script, 1 decision |
+| **Watch** | Service health against limits, on demand | 4: 1 agent, 3 script |
+| **Learn** | Finds weak checks and proposes fixes, on demand | 6: 1 agent, 4 script, 1 decision |
+
+That is 33 steps: 19 scripts, 9 agents and 5 decisions, as counted by the OpenServ console. On 15 December the console showed 226 runs across the six graphs and two earlier versions of Prove, with $0.47 recorded cost.
 
 **How they connect.** Promise sets the rules Prove checks against. Prove's verdict goes to Control. A fail or an unclear tick goes to Resolve with its evidence and run ID. Watch and Learn read the results of past ticks.
 

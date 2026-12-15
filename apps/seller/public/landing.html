@@ -421,11 +421,11 @@ const GRAPHS = {
     "Pawlr recalculates the amount and removes any quote that isn't word for word. It then sends the case to Reppo when the owner asks. Refunds are requests, never automatic.",
     "It built the case for an honest tick that was wrongly failed. Reppo scored that tick 100 and the session resumed.", "f2fde463-30fe-489c-be61-2f92da1703e0"],
   watch: ["Watch", "Checks the health of the service when you ask.", [
-    [S, "Work out speed, failure rate, errors and spending", ""], [D, "OK, degraded or down", J], [A, "Write a plain alert for each problem", N], [S, "Put the report together", ""]],
+    [S, "Work out speed, failure rate, errors and spending", ""], [S, "OK, degraded or down", ""], [A, "Write a plain alert for each problem", N], [S, "Put the report together", ""]],
     "Pawlr measures the numbers and works out the status itself. If the two disagree, the code's status is the one shown.",
     "It reported “degraded” when 3 of 4 recent ticks had failed, and the code agreed.", "26ce87da-9855-401a-9fa0-2ad462ea10a3"],
   learn: ["Learn", "Reads past verdicts, finds checks that get overturned, and proposes fixes.", [
-    [S, "Count which checks get overturned", ""], [D, "A faulty check, a seller habit, or nothing", J], [A, "Propose a fix, citing the records", M]],
+    [S, "Count which checks get overturned", ""], [D, "A faulty check, a seller habit, or nothing", J], [A, "Propose a fix, citing the records", M], [S, "Three more code steps, added by OpenServ's graph generator", ""]],
     "Code removes proposals that cite records that don't exist, and recounts the finding. Nothing changes until a person does it.",
     "It found that Prove misread “3 to 5 business days”. We rewrote that check.", "52762f00-ef1d-41a5-ab29-3740150aa3b6"],
 };

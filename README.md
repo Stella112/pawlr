@@ -39,8 +39,8 @@ flowchart LR
 | **B. Resolve** `gr_904cf6eb71e5eb8f` | Turns a failed or held tick into a dispute case for Reppo; code recomputes the amount | Mini; 4 scripts; Jev | Live handoff `f2fde463-30fe-489c-be61-2f92da1703e0`; Reppo ruled ship 100 and the session resumed |
 | **C. Promise** `gr_9105281f034a3dd2` | Turns the buyer's plain words into testable conditions; flags what it can't test | Mini, Nano; 2 scripts; Jev | Live `52737fe6-56fa-402e-99ed-972d5e5c6693`: both parties approved the same hash before payment |
 | **D. Control** `gr_4c238d9e5a04828b` | After every verdict: release, pause or block the seller. Can only tighten | 2 scripts; Jev | Live `310df3f6-dfd8-4f24-bca6-ef8f29984641`: paused a **passed** tick after 3 seller failures; ticks 2–3 never paid |
-| **E. Watch** `gr_148284516829a433` | Seller health, latency, failure rate, spend, graph errors; alerts | Nano; 2 scripts; Jev | Live `26ce87da-9855-401a-9fa0-2ad462ea10a3`: degraded, failure rate 0.75; code agreed |
-| **F. Learn** `gr_546f9692cfd472c2` | Finds checks that get overturned and proposes fixes with evidence; never applied automatically | Mini; 1 script; Jev | Probe `52762f00-ef1d-41a5-ab29-3740150aa3b6` found Prove v2's number-range bug, fixed in v3; live `945302b2-d21a-48f7-b847-b6e5f351f0dd` |
+| **E. Watch** `gr_148284516829a433` | Seller health, latency, failure rate, spend, graph errors; alerts | Nano; 3 scripts | Live `26ce87da-9855-401a-9fa0-2ad462ea10a3`: degraded, failure rate 0.75; code agreed |
+| **F. Learn** `gr_546f9692cfd472c2` | Finds checks that get overturned and proposes fixes with evidence; never applied automatically | Mini; 4 scripts; Jev | Probe `52762f00-ef1d-41a5-ab29-3740150aa3b6` found Prove v2's number-range bug, fixed in v3; live `945302b2-d21a-48f7-b847-b6e5f351f0dd` |
 
 Every run above is in [docs/graph-live-runs.md](docs/graph-live-runs.md), with Kite testnet transaction links. The input, output, model, time and cost of each step are in the OpenServ console's Runs panel. The API returns only the final answer, so Pawlr's dashboard shows the run ID and which steps ran, and does not invent per-step results.
 
