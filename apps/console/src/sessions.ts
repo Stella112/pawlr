@@ -6,6 +6,7 @@ import {
   RELEVANCE_RULE,
   allJudgedTicks,
   amountFor,
+  markStaged,
   sellerRecord,
   agreeSession,
   buildConditions,
@@ -180,6 +181,8 @@ export class SessionManager {
     s.log.push(`Agreed with the seller. conditionsHash ${agreed}`);
     if (s.promise) { s.promise.sellerApprovedHash = agreed; s.log.push(`Promise: the seller approved the same conditionsHash the buyer approved`); }
     if (s.failure) {
+      // Marked first: a staged failure must never count against the seller in other visitors' sessions.
+      markStaged(this.deps.dataDir, s.id);
       const r = await this.f()(`${seller.baseUrl}/admin/failure`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${this.deps.adminPassword}` },
@@ -225,7 +228,10 @@ export class SessionManager {
         s.status = "review";
         s.controlPaused = { tick: last.tick, action: last.control.applied, reason: last.control.reason };
       }
-      if (last?.control?.applied === "block_seller") this.blockSeller(s);
+      if (last?.control?.applied === "block_seller") {
+        if (s.failure) s.log.push("Control: the seller would be blocked, but this failure was staged, so other sessions are not affected");
+        else this.blockSeller(s);
+      }
       // Handoff: Prove stopped the session on a paid tick, so Resolve builds the dispute case.
       if (last && last.verdict !== "pass" && last.payment.txHash && this.deps.resolve) void this.buildCase(s, last.tick);
     } catch (err) {
@@ -258,7 +264,7 @@ export class SessionManager {
   private async consultControl(s: ConsoleSession, v: TickVerdict, history: TickVerdict[], spent: string) {
     const c = this.deps.control!;
     const policy = c.policy ?? DEFAULT_CONTROL_POLICY;
-    const seller = sellerRecord(this.deps.dataDir, policy.windowMinutes);
+    const seller = sellerRecord(this.deps.dataDir, policy.windowMinutes, Date.now(), s.id);
     // The ledger does not hold this tick's verdict yet: count it here.
     const withThis = { recentTicks: seller.recentTicks + 1, recentFails: seller.recentFails + (v.verdict === "fail" ? 1 : 0), recentUnsure: seller.recentUnsure + (v.verdict === "unsure" ? 1 : 0) };
     const advice = await adviseControl(buildControlInput(v, history, s.conditions, spent, withThis, policy), c);

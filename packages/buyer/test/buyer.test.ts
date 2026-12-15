@@ -20,6 +20,7 @@ import {
   type Payer,
   type PayRequest,
   type PayResult,
+  markStaged,
   sellerRecord,
 } from "../src/index.js";
 
@@ -257,6 +258,22 @@ describe("Control graph hook (tighten only)", () => {
     const res = await w.go(async (v) => { if (v.tick === 3) throw new Error("graph down"); return ctl("release"); });
     expect(res.receipt.ticksPaid).toBe(5);
     expect(res.stoppedBecause).toBe("all ticks done");
+  });
+
+  it("staged failures count only inside their own session; unstaged ones count for everyone", () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "pawlr-staged-test-"));
+    const add = (id: string) => {
+      const l = new Ledger(dataDir, id, "h");
+      l.beginPayment(1, "https://seller.example/tick");
+      l.update(1, { state: "paid", paidAt: new Date().toISOString(), verdict: { verdict: "fail" } as any });
+    };
+    ["demo-a", "demo-b", "real-c"].forEach(add);
+    markStaged(dataDir, "demo-a");
+    markStaged(dataDir, "demo-b");
+    const fails = (current?: string) => sellerRecord(dataDir, 30, Date.now(), current).recentFails;
+    expect(fails("visitor-new")).toBe(1); // only the real failure
+    expect(fails("demo-a")).toBe(2); // its own staged failure and the real one
+    expect(fails()).toBe(1);
   });
 
   it("verdict wins over Control: even sellerRecord counts only judged ticks", async () => {
