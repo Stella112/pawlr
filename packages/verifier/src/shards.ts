@@ -249,6 +249,25 @@ export interface LearnRecord {
   overturnedBy: string; reason: string; output: string; sourceText: string; mismatches: { claim: string; source_sentence: string }[];
 }
 
+/** Code's own aggregate and finding from the same records, using the rules in learn.prompt.md. */
+export function codeLearnFinding(records: LearnRecord[], minEvidence: number) {
+  const by = new Map<string, { step: string; total: number; flagged: number; overturned: number; failedKept: number }>();
+  for (const r of records) {
+    const s = by.get(r.decidedByStep) ?? { step: r.decidedByStep, total: 0, flagged: 0, overturned: 0, failedKept: 0 };
+    s.total++;
+    if (r.firstVerdict !== "pass") s.flagged++;
+    if (r.overturnedBy) s.overturned++;
+    if (r.finalVerdict === "fail") s.failedKept++;
+    by.set(r.decidedByStep, s);
+  }
+  const stats = [...by.values()];
+  const bug = stats.filter((s) => s.overturned >= minEvidence && s.flagged && s.overturned / s.flagged >= 0.5).sort((a, b) => b.overturned - a.overturned)[0];
+  if (bug) return { finding: "check_bug" as const, focus_step: bug.step, stats };
+  const pat = stats.filter((s) => s.failedKept >= minEvidence && s.overturned === 0).sort((a, b) => b.failedKept - a.failedKept)[0];
+  if (pat) return { finding: "seller_pattern" as const, focus_step: pat.step, stats };
+  return { finding: "none" as const, focus_step: "", stats };
+}
+
 /** Runs Learn; code drops any proposal that cites records that do not exist or an example not found in them. Never applied automatically. */
 export async function runLearn(records: LearnRecord[], minEvidence: number, deps: GraphDeps2) {
   const c = await callGraph(deps, { records, minEvidence }, LearnOutput);
@@ -260,5 +279,7 @@ export async function runLearn(records: LearnRecord[], minEvidence: number, deps
     if (ev.length < minEvidence || ev.length !== p.evidence_ids.length || !exampleOk) { dropped.push(`"${p.title}": evidence not found in the records`); return false; }
     return true;
   });
-  return { ...c, proposals, dropped };
+  const code = codeLearnFinding(records, minEvidence);
+  const agrees = c.data ? c.data.finding === code.finding && c.data.focus_step === code.focus_step : null;
+  return { ...c, proposals, dropped, code, agrees };
 }

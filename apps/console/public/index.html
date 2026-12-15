@@ -396,7 +396,8 @@ $("learnBtn").onclick = async () => {
     const g = l.data;
     $("opsErr").textContent = "";
     $("learnOut").classList.remove("hidden");
-    $("learnOut").innerHTML = `<h3>Learn: ${g ? esc(g.finding.replace(/_/g, " ")) : "no answer"}${g && g.focus_step ? ` in <span class="mono">${esc(g.focus_step)}</span>` : ""}</h3>
+    $("learnOut").innerHTML = `<h3>Learn: ${esc(l.code.finding.replace(/_/g, " "))}${l.code.focus_step ? ` in <span class="mono">${esc(l.code.focus_step)}</span>` : ""}</h3>
+      ${l.agrees === false && g ? `<p class="help">The graph said ${esc(g.finding.replace(/_/g, " "))}${g.focus_step ? ` in ${esc(g.focus_step)}` : ""}; code recomputed it from the same records and its finding is shown.</p>` : ""}
       <p class="help">Learn graph <span class="mono">${esc(l.graphId)}</span> · run <span class="mono">${esc(l.runId || "-")}</span> · ${l.records} recent verdict(s) read${l.ok ? "" : ` · graph error: ${esc(l.error || "")}`}. Proposals are never applied automatically.</p>
       ${g ? g.step_stats.map((x) => `<span class="ck ${x.overturned ? "n" : "u"}">${esc(x.step)}: ${x.flagged} flagged, ${x.overturned} overturned</span>`).join(" ") : ""}
       ${l.proposals.map((p) => `<div class="why"><b>${esc(p.title)}</b><br>${esc(p.problem)}<br><span class="help">Example: “${esc(p.example_claim)}” · evidence ${p.evidence_ids.map(esc).join(", ")}</span><br><span class="help">Proposed change: ${esc(p.change)}</span></div>`).join("")}

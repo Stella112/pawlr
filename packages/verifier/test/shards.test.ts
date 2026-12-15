@@ -96,6 +96,8 @@ describe("Learn graph (real run)", () => {
     expect(l.data?.focus_step).toBe("numeric_check");
     expect(l.proposals[0]!.evidence_ids).toEqual(["pawlr-d83afa8e-101/2"]);
     expect(l.dropped).toEqual([]);
+    expect(l.code.finding).toBe("check_bug");
+    expect(l.agrees).toBe(true);
   });
   it("SYNTHETIC: a proposal citing a record that does not exist is dropped", async () => {
     const { input } = real("learn");

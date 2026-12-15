@@ -309,7 +309,7 @@ export class SessionManager {
     if (this.learnCache && Date.now() - this.learnCache.at < 5 * 60_000) return this.learnCache.value;
     const texts = new Map<string, string>();
     for (const x of this.sessions.values()) for (const sec of x.sections) texts.set(sec.sourceHash, sec.text);
-    const records: LearnRecord[] = allJudgedTicks(this.deps.dataDir, 60).map(({ sessionId, entry }) => {
+    const records: LearnRecord[] = allJudgedTicks(this.deps.dataDir, 200).filter(({ entry }) => entry.verdict?.graph).slice(0, 60).map(({ sessionId, entry }) => {
       const v = entry.verdict!;
       const overturnedBy = v.decidedBy === "reppo" || v.decidedBy === "human" ? v.decidedBy : "";
       const earlier = /Earlier Pawlr ruling: (pass|fail|unsure)/.exec(v.reason)?.[1] as LearnRecord["firstVerdict"] | undefined;
