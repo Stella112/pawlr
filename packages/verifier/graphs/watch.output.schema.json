@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tick_p50_ms", "tick_p95_ms", "fail_rate", "graph_error_rate", "spend_ok", "status", "breaches", "alerts", "summary", "steps_run"],
+  "properties": {
+    "tick_p50_ms": { "type": "integer" },
+    "tick_p95_ms": { "type": "integer" },
+    "fail_rate": { "type": "number" },
+    "graph_error_rate": { "type": "number" },
+    "spend_ok": { "type": "boolean" },
+    "status": { "type": "string", "enum": ["ok", "degraded", "down"] },
+    "breaches": { "type": "array", "items": { "type": "string", "enum": ["seller_down", "slow_health", "slow_ticks", "high_fail_rate", "graph_errors", "over_spend"] } },
+    "alerts": { "type": "array", "items": { "type": "string" } },
+    "summary": { "type": "string" },
+    "steps_run": { "type": "array", "items": { "type": "string" } }
+  }
+}

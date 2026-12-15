@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["takenAt", "seller", "windowMinutes", "sessions", "ticks", "spend", "graphs", "sla"],
+  "properties": {
+    "takenAt": { "type": "string" },
+    "seller": {
+      "type": "object", "additionalProperties": false,
+      "required": ["healthOk", "healthLatencyMs", "network", "asset", "pricePerTick"],
+      "properties": { "healthOk": { "type": "boolean" }, "healthLatencyMs": { "type": "integer" }, "network": { "type": "string" }, "asset": { "type": "string" }, "pricePerTick": { "type": "string" } }
+    },
+    "windowMinutes": { "type": "integer" },
+    "sessions": {
+      "type": "object", "additionalProperties": false,
+      "required": ["started", "done", "paused", "review", "error"],
+      "properties": { "started": { "type": "integer" }, "done": { "type": "integer" }, "paused": { "type": "integer" }, "review": { "type": "integer" }, "error": { "type": "integer" } }
+    },
+    "ticks": {
+      "type": "object", "additionalProperties": false,
+      "required": ["paid", "pass", "fail", "unsure", "latenciesMs"],
+      "properties": { "paid": { "type": "integer" }, "pass": { "type": "integer" }, "fail": { "type": "integer" }, "unsure": { "type": "integer" }, "latenciesMs": { "type": "array", "items": { "type": "integer" } } }
+    },
+    "spend": { "type": "object", "additionalProperties": false, "required": ["spent", "cap"], "properties": { "spent": { "type": "string" }, "cap": { "type": "string" } } },
+    "graphs": { "type": "object", "additionalProperties": false, "required": ["runs", "errors", "lastError"], "properties": { "runs": { "type": "integer" }, "errors": { "type": "integer" }, "lastError": { "type": "string" } } },
+    "sla": { "type": "object", "additionalProperties": false, "required": ["maxHealthLatencyMs", "maxTickP95Ms", "maxFailRate"], "properties": { "maxHealthLatencyMs": { "type": "integer" }, "maxTickP95Ms": { "type": "integer" }, "maxFailRate": { "type": "number" } } }
+  }
+}

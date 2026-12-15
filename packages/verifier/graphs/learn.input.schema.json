@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["records", "minEvidence"],
+  "properties": {
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "section", "finalVerdict", "firstVerdict", "decidedByStep", "overturnedBy", "reason", "output", "sourceText", "mismatches"],
+        "properties": {
+          "id": { "type": "string" },
+          "section": { "type": "string" },
+          "finalVerdict": { "type": "string", "enum": ["pass", "fail", "unsure"] },
+          "firstVerdict": { "type": "string", "enum": ["pass", "fail", "unsure"] },
+          "decidedByStep": { "type": "string" },
+          "overturnedBy": { "type": "string" },
+          "reason": { "type": "string" },
+          "output": { "type": "string" },
+          "sourceText": { "type": "string" },
+          "mismatches": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["claim", "source_sentence"], "properties": { "claim": { "type": "string" }, "source_sentence": { "type": "string" } } } }
+        }
+      }
+    },
+    "minEvidence": { "type": "integer" }
+  }
+}

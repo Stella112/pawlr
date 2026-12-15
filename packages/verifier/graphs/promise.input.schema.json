@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["description", "sectionNames", "pricePerTick", "network", "asset", "consoleMaxTicks", "defaults"],
+  "properties": {
+    "description": { "type": "string" },
+    "sectionNames": { "type": "array", "items": { "type": "string" } },
+    "pricePerTick": { "type": "string" },
+    "network": { "type": "string" },
+    "asset": { "type": "string" },
+    "consoleMaxTicks": { "type": "integer" },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minSentences", "maxSentences", "minKeyTerms", "maxAgeSeconds", "rule"],
+      "properties": {
+        "minSentences": { "type": "integer" },
+        "maxSentences": { "type": "integer" },
+        "minKeyTerms": { "type": "integer" },
+        "maxAgeSeconds": { "type": "integer" },
+        "rule": { "type": "string" }
+      }
+    }
+  }
+}

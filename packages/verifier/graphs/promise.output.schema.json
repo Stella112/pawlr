@@ -1,0 +1,49 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requirements", "constraints", "found", "clamped", "overall", "task", "rule", "flagged", "notes", "steps_run"],
+  "properties": {
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "source_phrase", "kind", "testability"],
+        "properties": {
+          "text": { "type": "string" },
+          "source_phrase": { "type": "string" },
+          "kind": { "type": "string", "enum": ["length", "content", "freshness", "volume", "format", "other"] },
+          "testability": { "type": "string", "enum": ["testable", "ambiguous", "untestable"] }
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minSentences", "maxSentences", "minKeyTerms", "maxAgeSeconds", "maxTicks"],
+      "properties": {
+        "minSentences": { "type": "integer" },
+        "maxSentences": { "type": "integer" },
+        "minKeyTerms": { "type": "integer" },
+        "maxAgeSeconds": { "type": "integer" },
+        "maxTicks": { "type": "integer" }
+      }
+    },
+    "found": { "type": "array", "items": { "type": "string" } },
+    "clamped": { "type": "array", "items": { "type": "string" } },
+    "overall": { "type": "string", "enum": ["ready", "needs_clarification"] },
+    "task": { "type": "string" },
+    "rule": { "type": "string" },
+    "flagged": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "source_phrase", "testability"],
+        "properties": { "text": { "type": "string" }, "source_phrase": { "type": "string" }, "testability": { "type": "string", "enum": ["ambiguous", "untestable"] } }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } },
+    "steps_run": { "type": "array", "items": { "type": "string" } }
+  }
+}

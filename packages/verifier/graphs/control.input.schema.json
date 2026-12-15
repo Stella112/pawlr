@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tick", "maxTicks", "verdict", "decidedBy", "decidedByStep", "route", "mismatchCount", "checksFailed", "pricePerTick", "spent", "maxSpend", "sessionFails", "sessionUnsure", "sessionOverturned", "consecutiveNonPass", "seller", "windowMinutes", "policy"],
+  "properties": {
+    "tick": { "type": "integer" },
+    "maxTicks": { "type": "integer" },
+    "verdict": { "type": "string", "enum": ["pass", "fail", "unsure"] },
+    "decidedBy": { "type": "string" },
+    "decidedByStep": { "type": "string" },
+    "route": { "type": "string" },
+    "mismatchCount": { "type": "integer" },
+    "checksFailed": { "type": "array", "items": { "type": "string" } },
+    "pricePerTick": { "type": "string" },
+    "spent": { "type": "string" },
+    "maxSpend": { "type": "string" },
+    "sessionFails": { "type": "integer" },
+    "sessionUnsure": { "type": "integer" },
+    "sessionOverturned": { "type": "integer" },
+    "consecutiveNonPass": { "type": "integer" },
+    "seller": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recentTicks", "recentFails", "recentUnsure"],
+      "properties": { "recentTicks": { "type": "integer" }, "recentFails": { "type": "integer" }, "recentUnsure": { "type": "integer" } }
+    },
+    "windowMinutes": { "type": "integer" },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["riskHighRecentFails", "blockRecentFails", "maxConsecutiveNonPass"],
+      "properties": { "riskHighRecentFails": { "type": "integer" }, "blockRecentFails": { "type": "integer" }, "maxConsecutiveNonPass": { "type": "integer" } }
+    }
+  }
+}

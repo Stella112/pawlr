@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["step_stats", "overturned_ids", "finding", "focus_step", "proposals", "steps_run"],
+  "properties": {
+    "step_stats": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["step", "total", "flagged", "overturned", "overturn_rate"],
+        "properties": { "step": { "type": "string" }, "total": { "type": "integer" }, "flagged": { "type": "integer" }, "overturned": { "type": "integer" }, "overturn_rate": { "type": "number" } }
+      }
+    },
+    "overturned_ids": { "type": "array", "items": { "type": "string" } },
+    "finding": { "type": "string", "enum": ["check_bug", "seller_pattern", "none"] },
+    "focus_step": { "type": "string" },
+    "proposals": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["title", "problem", "evidence_ids", "example_claim", "change"],
+        "properties": { "title": { "type": "string" }, "problem": { "type": "string" }, "evidence_ids": { "type": "array", "items": { "type": "string" } }, "example_claim": { "type": "string" }, "change": { "type": "string" } }
+      }
+    },
+    "steps_run": { "type": "array", "items": { "type": "string" } }
+  }
+}

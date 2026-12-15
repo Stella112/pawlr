@@ -1,0 +1,18 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["remaining_budget", "budget_ok", "ticks_ok", "streak_ok", "seller_fail_rate", "policy_ok", "risk", "action", "reason", "tightens", "steps_run"],
+  "properties": {
+    "remaining_budget": { "type": "string" },
+    "budget_ok": { "type": "boolean" },
+    "ticks_ok": { "type": "boolean" },
+    "streak_ok": { "type": "boolean" },
+    "seller_fail_rate": { "type": "number" },
+    "policy_ok": { "type": "boolean" },
+    "risk": { "type": "string", "enum": ["low", "medium", "high"] },
+    "action": { "type": "string", "enum": ["release", "pause", "block_seller"] },
+    "reason": { "type": "string" },
+    "tightens": { "type": "boolean" },
+    "steps_run": { "type": "array", "items": { "type": "string" } }
+  }
+}
