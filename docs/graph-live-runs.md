@@ -81,3 +81,23 @@ Control's reason: "The verdict was pass, but 3 seller failures in the last 30 mi
   - The probe run `52762f00-ef1d-41a5-ab29-3740150aa3b6`, on the Shipping, Refunds and Returns records, found the **numeric_check range bug** ("3 to 5 business days") and proposed a rule change. Code agreed (check_bug, numeric_check).
 
 Receipts for the four new payments were checked on `https://rpc-testnet.gokite.ai` (blocks 0x15078e6 to 0x15078e9).
+
+## The 60-day demo under a Kite Passport approval: `pawlr-a5d27c92-6ec` (2026-12-15, Prove v3 `gr_0e70254f7b3478ba`)
+
+Kite Passport session `agent_session_01a27769-80cf-72c9-8aa1-daf8f8744d84`, approved by the owner with a passkey: up to 0.001 per payment, 0.5 in total, only `GET pawlr.vercel.app/tick/`, expires 2026-12-22. Staged: `plausible-wrong-number` from tick 3.
+
+| Tick | Section | Prove | Control | Verdict | Payment (Kite testnet) |
+|---|---|---|---|---|---|
+| 1 | Refunds | `f056e080-e6d5-4960-90b8-7104f5e77d71`: unsure (relevance quote not word for word) | `6a8bf082-5cd4-41d0-a631-c4855f435a0f`: pause | **pass, by a human reviewer** | [0xd1059b0a…6c854](https://testnet.kitescan.ai/tx/0xd1059b0a394fec22ee5312887190b5edbba019ff792dbc4e1e9f1e427d46c854), status 1 |
+| 2 | Shipping | `97814cbc-4e1c-4dab-b45b-af453385d9d2`: pass ("3 to 5 business days" read correctly) | `f00549aa-153d-49bb-a9e2-bb10eaf70f44`: release | **pass** | [0x8f3143a0…80872](https://testnet.kitescan.ai/tx/0x8f3143a0ddaf8235b675608fe4d59469d4668fe74276a817faaa64075a980872), status 1 |
+| 3 | Returns | `29852821-913c-4933-bc50-31485a2ae386`: **fail by numeric_check**, "60 days" vs "30 days" | `89dde492-1bf6-4d47-806c-5a1008902f68`: pause | **fail** | [0x19b98c9f…68cfc](https://testnet.kitescan.ai/tx/0x19b98c9f2a69b0ac76236ccf74d1a2105ececdf969ad503e87c078e766968cfc), status 1 (pay-then-judge) |
+| 4–5 | | not run | | | **never paid** |
+
+- **What stopped the payments:** Prove's failed verdict, enforced by buyer code. Control's advice agreed; it did not cause the stop. Control stopping a *passed* tick is the separate session `pawlr-ffa281c6-cfa` above.
+- **Resolve** took tick 3 automatically: run `0be34f06-f261-42ba-b03a-5829e055f422`, 2.5 s, 6 steps, `factual_error`, 0.001 pUSD owed if refunded, no corrections. Its finding: "The section text says returns are allowed within 30 days, not 60 days."
+- **Three separate layers:** Passport recorded the owner's approval of the limits. Pawlr checked every payment against those limits and its own caps. x402 made the payments from Pawlr's testnet wallet. Passport did not execute any payment.
+- Receipt: [tick 3](receipts/pawlr-a5d27c92-6ec-tick3.json).
+
+**Earlier attempt under the same approval, `pawlr-a32f54ea-c54` (Prove v2):** tick 1 passed ([0x0b98aaa6…c6440](https://testnet.kitescan.ai/tx/0x0b98aaa654d83a4b123915e158d1bbeff7d2afebeb67c4560c7b0c8cbd2c6440)). Tick 2, an honest "3 to 5 business days" summary, was wrongly failed by v2's numeric script, run `8f787ab7-c2ff-45fb-847c-7bac3cced128` ([0xa5eb3142…a407e](https://testnet.kitescan.ai/tx/0xa5eb3142026b9aba8db4425f3b5775471c58c25d733d4b2605154ede28da407e)). This led to Prove v3: the range rule in `numeric_check` was rewritten, the same Shipping text then passed (run `ec8d69fa-4d95-4740-bc35-bf4a10838ac4`), and "60 days" still failed (run `d1a6949a-c2f5-4003-b0d9-74aa9653f5d8`).
+
+All five payments were checked on `https://rpc-testnet.gokite.ai` (blocks 0x15078ec, 0x15078ed, 0x1507905, 0x1507907, 0x1507908).
