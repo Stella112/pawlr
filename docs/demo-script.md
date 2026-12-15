@@ -6,7 +6,7 @@
 - In the dashboard, check that Kite Passport says "approved with a passkey" (the current session expires on 22 December).
 - Run one practice session so the seller's summaries are cached.
 - Practice runs with a staged failure don't affect later sessions.
-- Have the admin password ready: an honest tick sometimes comes back "unclear" and needs your approval.
+- An honest tick sometimes comes back "unclear". Click "It's fine, continue" in the same browser tab; no password needed. Have the admin password ready only if you want to show a Reppo dispute.
 - In the OpenServ console, open the Prove graph's Runs panel in another tab.
 
 ---

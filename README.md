@@ -8,7 +8,7 @@ Payments prove money moved. Pawlr proves the work was right. It agrees the rules
 - Dashboard: **https://pawlr.vercel.app/dashboard** (run a session, make the seller misbehave, see every graph's result, request a refund)
 - Full description: [docs/description.md](docs/description.md) · Graph details: [docs/graph-sharding.md](docs/graph-sharding.md) · Every live run: [docs/graph-live-runs.md](docs/graph-live-runs.md)
 - Built for the OpenServ SERV Hackathon Edition 02, **Kite track**, and its **Graph Sharding Expansion Round**.
-- Tests: `pnpm test` runs **168 tests**, all passing (3 more are skipped unless a local chain is running).
+- Tests: `pnpm test` runs **173 tests**, all passing (3 more are skipped unless a local chain is running).
 
 **What it verifies today:** summaries of documents, one section per tick, against the buyer's own copy of the text. Failures in the demo are staged with the seller's failure switch and labelled as such.
 
@@ -198,7 +198,7 @@ Seven scenarios, 5 ticks each, real on-chain testnet payments, failures staged f
 | Buyer loop: payee/amount checks, spend caps, ledger (no double pay), receipt | **Live** | runs above; tests |
 | Console: conditions + hash, live meter, PAUSED / IN REVIEW, receipt download | **Live** | https://pawlr.vercel.app/dashboard |
 | Recover: SERV drafts the claim, code re-checks, sent to the seller's refund inbox | **Live** | dashboard step 4. Money is not returned automatically |
-| Human review of unclear ticks (approve / reject, admin password) | **Live** | tick 1 of session `pawlr-a5d27c92-6ec`, approved by a person; the session resumed |
+| Human review of unclear ticks (by the buyer who started the session, or an admin) | **Live** | tick 1 of session `pawlr-a5d27c92-6ec`, approved by a person; the session resumed |
 | Kite Passport approval, with the limits enforced by Pawlr | **Live** | current session `agent_session_01a27769-80cf-72c9-8aa1-daf8f8744d84`; first one `agent_session_01a1e0fd-6ac8-713a-a5c5-158639049402`; run on 2026-11-15 under it: [tick 1](https://testnet.kitescan.ai/tx/0x9c8a543e0ee379d715c7b818311a2c4ad959e1d805f43a41bb4b01b7f5954e38) and [tick 2](https://testnet.kitescan.ai/tx/0xd5371ec0d844b9e92b93814be5f696b6545a70f452f32403706d22808b347da7) paid, [tick 3](https://testnet.kitescan.ai/tx/0x1f34ef34bbc6cc03b947a2ee8c6444e1ad56b9c1722c2b68b445f58c52ba9898) caught, 0.003 of 0.5 spent |
 | Kite Passport executing payments (`kpass session execute`) | **Built, blocked by Kite** | payment refused: `host_not_in_executable_catalog` (seller not in Kite's catalog) |
 | Staged failures (junk, off-topic, stale, empty, injection, subtle, and three plausible-but-wrong kinds) | **Simulated failures** (by design) | seller switch behind the admin password; in the dashboard anyone can stage one on their own session; truth log records what was served |

@@ -65,7 +65,8 @@ export function createConsoleApp(mgr: SessionManager, info: ConsoleInfo, passpor
   app.post("/api/sessions", async (c) => {
     const b = await c.req.json<{ markdown?: string; ticks?: number; failure?: { mode: string; fromTick: number } | null; password?: string; description?: string }>();
     const s = await mgr.draft(String(b.markdown ?? ""), Number(b.ticks ?? 5), b.failure ?? null, String(b.password ?? ""), String(b.description ?? ""));
-    return c.json(view(s), 201);
+    // ownerKey is returned here only: it lets this browser review unclear ticks in its own session.
+    return c.json({ ...view(s), ownerKey: s.ownerKey }, 201);
   });
   app.post("/api/sessions/:id/approve", async (c) => c.json(view(mgr.approve(c.req.param("id"), String((await c.req.json<{ conditionsHash?: string }>()).conditionsHash ?? "")))));
   app.get("/api/watch", async (c) => c.json(await mgr.watch()));
@@ -76,8 +77,9 @@ export function createConsoleApp(mgr: SessionManager, info: ConsoleInfo, passpor
     return s ? c.json(view(s)) : c.json({ error: "unknown session" }, 404);
   });
   app.post("/api/sessions/:id/review", async (c) => {
-    const b = await c.req.json<{ tick: number; decision: "approve" | "reject"; password: string }>();
-    return c.json(view(await mgr.review(c.req.param("id"), Number(b.tick), b.decision, String(b.password ?? ""))));
+    const b = await c.req.json<{ tick: number; decision: "approve" | "reject"; password?: string; ownerKey?: string }>();
+    if (b.decision !== "approve" && b.decision !== "reject") return c.json({ error: "decision must be approve or reject" }, 400);
+    return c.json(view(await mgr.review(c.req.param("id"), Number(b.tick), b.decision, String(b.password ?? ""), String(b.ownerKey ?? ""))));
   });
   app.get("/api/sessions/:id/receipts/:tick", async (c) => c.json(await mgr.deliveryReceipt(c.req.param("id"), Number(c.req.param("tick")))));
   app.post("/api/sessions/:id/dispute", async (c) => {

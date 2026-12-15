@@ -12,7 +12,7 @@ AI agents now pay for services call by call. x402 moves the money, but nothing c
 1. **Agrees the rules.** The buyer describes the job in plain words. Promise turns that into testable rules, and both sides approve the same fingerprint.
 2. **Pays one tick.** One small x402 payment on Kite testnet.
 3. **Proves the delivery.** Prove checks it against the agreed rules and the buyer's own copy of the source.
-4. **Decides what's next.** A good tick leads to the next payment. A bad one stops payment. An unclear one goes to a person. Control can be stricter than the verdict, never looser.
+4. **Decides what's next.** A good tick leads to the next payment. A bad one stops payment. An unclear one goes to a person: in the demo, the buyer who started the session. Control can be stricter than the verdict, never looser.
 5. **Handles the dispute.** Resolve builds the case. The owner can send it to Reppo's independent panel, and payments resume only if the panel passes the tick.
 
 Payment comes before the check, so one bad tick can be paid. That tick is the most a buyer can lose.
@@ -94,4 +94,4 @@ The same 50 prepared deliveries, judged by the original verifier and by Prove v3
 - Delivery receipts are not signed. Refunds are requests, not automatic.
 
 ## Tests
-168 automated tests pass. They cover the payment caps, the no-double-payment ledger, Passport limits, and every graph's failure paths.
+173 automated tests pass. They cover the payment caps, the no-double-payment ledger, Passport limits, and every graph's failure paths.

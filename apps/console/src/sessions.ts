@@ -34,6 +34,8 @@ export interface TickView {
 
 export interface ConsoleSession {
   id: string;
+  /** Secret given once, to whoever created the session. Lets them review unclear ticks in this session only. Never in view(), logs or docs. */
+  ownerKey: string;
   createdAt: string;
   conditions: DeliveryConditions;
   conditionsHash: string;
@@ -150,6 +152,7 @@ export class SessionManager {
     }
     const s: ConsoleSession = {
       id: conditions.sessionId,
+      ownerKey: randomUUID(),
       createdAt: new Date().toISOString(),
       conditions,
       conditionsHash: hashConditions(conditions),
@@ -387,11 +390,18 @@ export class SessionManager {
     });
   }
 
-  /** Human review of an unclear tick. Approve resumes the meter; reject pauses it. Needs the admin password. */
-  async review(id: string, tick: number, decision: "approve" | "reject", password: string) {
-    if (!password || password !== this.deps.adminPassword) throw new UserError("wrong admin password");
+  /**
+   * Human review of an unclear tick. Approve resumes the meter; reject pauses it.
+   * Allowed for the session's owner (the buyer in the demo, by ownerKey) or with the admin password.
+   * Overriding a Control pause always needs the admin password.
+   */
+  async review(id: string, tick: number, decision: "approve" | "reject", password: string, ownerKey = "") {
+    const isAdmin = !!password && password === this.deps.adminPassword;
     const s = this.sessions.get(id);
+    const isOwner = !!s && !!ownerKey && ownerKey === s.ownerKey;
+    if (!isAdmin && !isOwner) throw new UserError(password ? "wrong admin password" : "only the person who started this session, or an admin, can review it");
     if (!s || s.status !== "review") throw new UserError("session is not in review");
+    if (s.controlPaused && !isAdmin) throw new UserError("overriding a Control pause needs the admin password");
     if (s.controlPaused && s.controlPaused.tick === tick) {
       s.log.push(`tick ${tick}: Control pause ${decision === "approve" ? "overridden by a person; Control is not consulted again in this session" : "upheld by a person"}`);
       s.controlPaused = null;
@@ -404,11 +414,11 @@ export class SessionManager {
       ...t.verdict,
       verdict: decision === "approve" ? "pass" : "fail",
       decidedBy: "human",
-      reason: `${decision === "approve" ? "Approved" : "Rejected"} by a human reviewer. Earlier: ${t.verdict.reason}`,
+      reason: `${decision === "approve" ? "Approved" : "Rejected"} by ${isAdmin ? "a human reviewer" : "the buyer who started this session"}. Earlier: ${t.verdict.reason}`,
     };
     new Ledger(this.deps.dataDir, s.id, s.conditionsHash).update(tick, { verdict: decided });
     t.verdict = decided;
-    s.log.push(`tick ${tick}: ${decision}d by a human reviewer`);
+    s.log.push(`tick ${tick}: ${decision === "approve" ? "approved" : "rejected"} by ${isAdmin ? "a human reviewer" : "the buyer who started this session"}`);
     if (decision === "approve") void this.run(s);
     else s.status = "paused";
     return s;

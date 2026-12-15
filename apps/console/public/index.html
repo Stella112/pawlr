@@ -207,7 +207,7 @@ input[type=password]{font:inherit;color:inherit;background:#fff;border:1px solid
       </div>
       <div id="reviewBox" class="hidden statuscard st-warn" style="display:block">
         <h3>Your decision is needed on tick <span id="rvTick"></span></h3>
-        <p id="rvWhy">The AI judge wasn't sure, so nothing more is paid until a person decides. (Admin only.)</p>
+        <p id="rvWhy">Prove wasn't sure, so nothing more is paid until a person decides.</p>
         <div class="actions"><input type="password" id="rvPw" placeholder="Admin password" autocomplete="off"><button class="btn" id="rvApprove">It's fine, continue</button><button class="btn warn" id="rvReject">It's bad, stop</button></div>
         <span class="err" id="rvErr"></span>
       </div>
@@ -298,6 +298,7 @@ const RESOLVE_STEPS = {
 function graphSteps(steps, table, decided) {
   return `<div class="checks">${steps.map((st) => { const [type, model] = table[st] || ["STEP", ""]; return `<span class="ck ${st === decided ? "n" : "u"}" title="${esc(model)}"><b>${type}</b>&nbsp;${esc(st)}${model && model !== "code" ? ` · ${esc(model)}` : ""}</span>`; }).join("")}</div>`;
 }
+let ownerKey = "";
 let info, draft, session, poll, mode = "injection", claimDraft;
 const sym = () => info.assetSymbol;
 const short = (a) => (a ? a.slice(0, 6) + "…" + a.slice(-4) : "");
@@ -336,7 +337,7 @@ $("draftBtn").onclick = async () => {
   $("draftErr").textContent = "";
   try {
     $("draftBtn").disabled = true; $("draftErr").textContent = $("promiseDesc").value.trim() ? "Promise graph is drafting the rules…" : "";
-    try { draft = await api("/sessions", { markdown: $("doc").value, ticks: Number($("ticks").value), failure: $("failOn").checked ? { mode, fromTick: Number($("failFrom").value) } : null, description: $("promiseDesc").value }); } finally { $("draftBtn").disabled = false; $("draftErr").textContent = ""; }
+    try { draft = await api("/sessions", { markdown: $("doc").value, ticks: Number($("ticks").value), failure: $("failOn").checked ? { mode, fromTick: Number($("failFrom").value) } : null, description: $("promiseDesc").value }); ownerKey = draft.ownerKey || ""; } finally { $("draftBtn").disabled = false; $("draftErr").textContent = ""; }
     const c = draft.conditions, n = c.maxTicks;
     const rules = [
       ["$", `You pay <b>${c.pricePerTick} ${sym()}</b> per tick, for at most <b>${n} ticks</b> (never more than <b>${c.maxSpend} ${sym()}</b> in total).`],
@@ -490,7 +491,8 @@ function render() {
   const rv = s.status === "review" ? (s.controlPaused ? { tick: s.controlPaused.tick } : s.ticks.find((t) => t.verdict.verdict === "unsure")) : null;
   $("reviewBox").classList.toggle("hidden", !rv);
   if (rv) $("rvTick").textContent = rv.tick;
-  $("rvWhy").textContent = s.controlPaused ? `The tick passed, but the Control graph paused payments: ${s.controlPaused.reason} Approve to continue without Control for this session. (Admin only.)` : "The AI judge wasn't sure, so nothing more is paid until a person decides. (Admin only.)";
+  $("rvWhy").textContent = s.controlPaused ? `The tick passed, but the Control graph paused payments: ${s.controlPaused.reason} Approve to continue without Control for this session. (Admin only.)` : "Prove wasn't sure about this tick, so nothing more is paid until a person decides. You're the buyer in this session, so it's your call: compare the delivery below with the section.";
+  $("rvPw").classList.toggle("hidden", !s.controlPaused && !!ownerKey);
   const stopper = ["paused", "review"].includes(s.status) ? s.ticks[s.ticks.length - 1] : null;
   const canDispute = info.reppo && stopper && stopper.verdict.verdict !== "pass" && !(s.disputes || {})[stopper.tick];
   $("disputeBox").classList.toggle("hidden", !canDispute);
@@ -537,7 +539,7 @@ function render() {
 
 async function decide(decision) {
   $("rvErr").textContent = "";
-  try { session = await api(`/sessions/${session.id}/review`, { tick: Number($("rvTick").textContent), decision, password: $("rvPw").value }); render(); if (!poll) poll = setInterval(refresh, 1200); }
+  try { session = await api(`/sessions/${session.id}/review`, { tick: Number($("rvTick").textContent), decision, password: $("rvPw").classList.contains("hidden") ? "" : $("rvPw").value, ownerKey }); render(); if (!poll) poll = setInterval(refresh, 1200); }
   catch (e) { $("rvErr").textContent = e.message; }
 }
 $("rvApprove").onclick = () => decide("approve");
