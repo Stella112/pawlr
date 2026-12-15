@@ -114,3 +114,7 @@ Called from code with the saved sample inputs; no payments. All returned HTTP 20
 | Control | `427ae89e-458a-472a-b1fb-41f9f8ec0f20` |
 | Watch | `8308db22-86fc-4c9f-a762-773e1d3324e4` |
 | Learn | `3f2fff85-539f-4076-8a4d-670fb43c7e67` |
+
+**Honest paid session after the final deploy:** `pawlr-44c860e9-7b0`, 2 ticks, under the same Passport approval. Both passed and both were released by Control:
+- Refunds: Prove `298c5b79-29e6-4a83-8c39-629e4cdf32b7`, [payment](https://testnet.kitescan.ai/tx/0x6c6ed33f9b424a5ad8cc4c3f8c4642f45225530445f7a082c7f1809d108a67b0), status 1.
+- Shipping: Prove `c3214e82-0405-4476-a6f6-0b3af19b9976`, [payment](https://testnet.kitescan.ai/tx/0x5ffcad95c85fb0d89cab7120836fa6b5c441a7f51a34e9255a8a7709130737f6), status 1.

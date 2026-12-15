@@ -121,7 +121,7 @@ Pawlr judges only against the written, hashed Delivery Conditions. Unclear ticks
 | **Enforcement** | Pawlr's buyer code | Before signing, checks payee, network, token and price against the agreement, Pawlr's own caps (`MAX_PER_TICK`, `MAX_SPEND`), and the Passport limits when a session is active. Anything over a limit is not signed (`packages/buyer/src/passport.ts`) | It does not rely on Kite to stop a payment |
 | **Execution** | x402 | Pawlr's testnet wallet signs an EIP-3009 authorization; the official x402 facilitator code settles it on Kite testnet | It does not check what was delivered |
 
-- **Current approval:** session `agent_session_01a27769-80cf-72c9-8aa1-daf8f8744d84`, approved 2026-12-15, expires 2026-12-22. Two live sessions (5 payments) ran under it. An earlier one was approved on 2026-11-15 and expired on 2026-11-22.
+- **Current approval:** session `agent_session_01a27769-80cf-72c9-8aa1-daf8f8744d84`, approved 2026-12-15, expires 2026-12-22. Three live sessions (7 payments) have run under it. An earlier one was approved on 2026-11-15 and expired on 2026-11-22.
 - **With no active Passport session,** only Pawlr's own caps apply, and the dashboard says so. That was the case for the Graph Sharding sessions before 02:00 UTC on 2026-12-15.
 - **Why Passport does not pay:** `kpass session execute` refuses hosts outside Kite's service catalog (`host_not_in_executable_catalog`, captured 2026-11-13). Kite's reference also says endpoint scopes are "recorded with the session; not enforced on paid calls today". `--payer kpass` is built for when Kite lists the seller.
 
