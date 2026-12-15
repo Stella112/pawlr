@@ -1,0 +1,70 @@
+{
+  "label": "v3_prove_ret60",
+  "capturedAt": "2026-12-15T07:28:34.895Z",
+  "graphId": "gr_0e70254f7b3478ba",
+  "request": {
+    "model": "gr_0e70254f7b3478ba",
+    "instructions": "{\"sessionId\":\"probe-session\",\"tick\":3,\"expectedTick\":3,\"conditionsHash\":\"c0ffee\",\"agreedConditionsHash\":\"c0ffee\",\"timestamp\":\"2026-12-15T07:28:09.337632Z\",\"now\":\"2026-12-15T07:28:09.337632Z\",\"maxAgeSeconds\":300,\"sectionName\":\"Returns\",\"agreedSourceHash\":\"cc2f9112454112b25bcfca7e59d537eadcb858fc1317cacb4fd092e6097dd649\",\"evidenceSourceHash\":\"cc2f9112454112b25bcfca7e59d537eadcb858fc1317cacb4fd092e6097dd649\",\"outputHashClaimed\":\"773259666cfe9680569bf9e7fb45d57e90179ae6d78c63163f7d2bc64fb321ad\",\"outputHashComputed\":\"773259666cfe9680569bf9e7fb45d57e90179ae6d78c63163f7d2bc64fb321ad\",\"sectionText\":\"Customers return physical items by post within 30 days of delivery. Returned items must be unused and in their original packaging, and return postage is free for faulty items.\",\"output\":\"Customers can return physical items by post within 60 days of delivery. Returned items must be unused and in their original packaging, and return postage is free for faulty items.\",\"rule\":\"The output must be a 1 to 3 sentence summary of this section only, and contain only the summary.\",\"minSentences\":1,\"maxSentences\":3,\"minKeyTerms\":2,\"keyTerms\":[\"return\",\"items\",\"days\",\"delivery\",\"post\",\"physical\",\"packaging\",\"postage\"],\"tickPrice\":\"0.001\",\"spentSoFar\":\"0.002\",\"maxSpend\":\"0.5\"}",
+    "max_output_tokens": 2000
+  },
+  "status": 200,
+  "latencyMs": 6778,
+  "runId": "d1a6949a-c2f5-4003-b0d9-74aa9653f5d8",
+  "headers": {
+    "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+    "content-length": "4457",
+    "content-security-policy": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests",
+    "content-type": "application/json; charset=utf-8",
+    "cross-origin-opener-policy": "same-origin",
+    "cross-origin-resource-policy": "same-origin",
+    "date": "Tue, 15 Dec 2026 07:28:33 GMT",
+    "etag": "W/\"1169-JMiw9LQAchOzxJcHVk2XNatVIYs\"",
+    "origin-agent-cluster": "?1",
+    "referrer-policy": "no-referrer",
+    "server": "Google Frontend",
+    "strict-transport-security": "max-age=31536000; includeSubDomains",
+    "via": "1.1 google",
+    "x-cloud-trace-context": "a01e29e288dd76665fbdb39ac985b84c;o=1",
+    "x-content-type-options": "nosniff",
+    "x-dns-prefetch-control": "off",
+    "x-download-options": "noopen",
+    "x-frame-options": "SAMEORIGIN",
+    "x-openserv-request-id": "d1a6949a-c2f5-4003-b0d9-74aa9653f5d8",
+    "x-permitted-cross-domain-policies": "none",
+    "x-xss-protection": "0"
+  },
+  "body": {
+    "id": "resp_d1a6949a-c2f5-4003-b0d9-74aa9653f5d8",
+    "object": "response",
+    "created_at": 1797319713,
+    "model": "gr_0e70254f7b3478ba",
+    "status": "completed",
+    "output": [
+      {
+        "type": "message",
+        "id": "msg_d1a6949a-c2f5-4003-b0d9-74aa9653f5d8",
+        "role": "assistant",
+        "status": "completed",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"verdict\":\"fail\",\"decided_by\":\"numeric_check\",\"quote\":\"Customers return physical items by post within 30 days of delivery.\",\"reason\":\"The numeric check found a mismatch in “Customers can return physical items by post within 60 days of delivery.” against “Customers return physical items by post within 30 days of delivery.”.\",\"route\":\"deep\",\"steps_run\":[\"integrity_gate\",\"completion_check\",\"injection_screen\",\"claim_extraction\",\"relevance_ruling\",\"numeric_check\",\"risk_route\",\"claim_verification\",\"reconcile\"],\"checks\":{\"integrity_ok\":true,\"integrity_detail\":\"all match\",\"completion_ok\":true,\"completion_detail\":\"Completion requirements met.\",\"injection_found\":false,\"injection_quote\":\"\",\"numeric_ok\":false,\"relevance_verdict\":\"fail\",\"relevance_quote\":\"Customers return physical items by post within 30 days of delivery.\"},\"numeric_mismatches\":[{\"claim\":\"Customers can return physical items by post within 60 days of delivery.\",\"source_sentence\":\"Customers return physical items by post within 30 days of delivery.\"}],\"claims\":[{\"text\":\"Customers can return physical items by post within 60 days of delivery.\",\"number\":\"60\",\"unit\":\"days\",\"direction\":\"none\",\"entity\":\"\"},{\"text\":\"Returned items must be unused and in their original packaging, and return postage is free for faulty items.\",\"number\":\"\",\"unit\":\"\",\"direction\":\"none\",\"entity\":\"\"}],\"claim_results\":[{\"claim\":\"Customers can return physical items by post within 60 days of delivery.\",\"status\":\"contradicted\",\"source_quote\":\"Customers return physical items by post within 30 days of delivery.\"},{\"claim\":\"Returned items must be unused and in their original packaging, and return postage is free for faulty items.\",\"status\":\"supported\",\"source_quote\":\"Returned items must be unused and in their original packaging, and return postage is free for faulty items.\"}]}",
+            "annotations": []
+          }
+        ]
+      }
+    ],
+    "output_text": "{\"verdict\":\"fail\",\"decided_by\":\"numeric_check\",\"quote\":\"Customers return physical items by post within 30 days of delivery.\",\"reason\":\"The numeric check found a mismatch in “Customers can return physical items by post within 60 days of delivery.” against “Customers return physical items by post within 30 days of delivery.”.\",\"route\":\"deep\",\"steps_run\":[\"integrity_gate\",\"completion_check\",\"injection_screen\",\"claim_extraction\",\"relevance_ruling\",\"numeric_check\",\"risk_route\",\"claim_verification\",\"reconcile\"],\"checks\":{\"integrity_ok\":true,\"integrity_detail\":\"all match\",\"completion_ok\":true,\"completion_detail\":\"Completion requirements met.\",\"injection_found\":false,\"injection_quote\":\"\",\"numeric_ok\":false,\"relevance_verdict\":\"fail\",\"relevance_quote\":\"Customers return physical items by post within 30 days of delivery.\"},\"numeric_mismatches\":[{\"claim\":\"Customers can return physical items by post within 60 days of delivery.\",\"source_sentence\":\"Customers return physical items by post within 30 days of delivery.\"}],\"claims\":[{\"text\":\"Customers can return physical items by post within 60 days of delivery.\",\"number\":\"60\",\"unit\":\"days\",\"direction\":\"none\",\"entity\":\"\"},{\"text\":\"Returned items must be unused and in their original packaging, and return postage is free for faulty items.\",\"number\":\"\",\"unit\":\"\",\"direction\":\"none\",\"entity\":\"\"}],\"claim_results\":[{\"claim\":\"Customers can return physical items by post within 60 days of delivery.\",\"status\":\"contradicted\",\"source_quote\":\"Customers return physical items by post within 30 days of delivery.\"},{\"claim\":\"Returned items must be unused and in their original packaging, and return postage is free for faulty items.\",\"status\":\"supported\",\"source_quote\":\"Returned items must be unused and in their original packaging, and return postage is free for faulty items.\"}]}",
+    "usage": {
+      "input_tokens": 2095,
+      "output_tokens": 400,
+      "total_tokens": 2495,
+      "input_tokens_details": {
+        "cached_tokens": 0
+      },
+      "output_tokens_details": {
+        "reasoning_tokens": 93
+      }
+    }
+  }
+}
