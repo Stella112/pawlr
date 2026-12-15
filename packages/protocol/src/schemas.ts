@@ -19,10 +19,11 @@ export const DeliveryConditions = z.object({
   maxSpend: decimal,
   presence: z.object({ maxAgeSeconds: z.number().int().min(1) }),
   completion: z.object({
-    minSentences: z.literal(1),
-    maxSentences: z.literal(3),
-    minKeyTerms: z.literal(3),
-  }),
+    // Defaults 1, 3 and 3; the Promise graph may set others from the buyer's words, within these bounds.
+    minSentences: z.number().int().min(1).max(10),
+    maxSentences: z.number().int().min(1).max(10),
+    minKeyTerms: z.number().int().min(0).max(10),
+  }).refine((c) => c.minSentences <= c.maxSentences, "minSentences must not be above maxSentences"),
   relevance: z.object({ rule: z.string().min(1) }),
   document: z.object({
     sections: z.array(z.object({ name: z.string().min(1), sourceHash: hex64 })).min(1),
@@ -122,6 +123,18 @@ export const TickVerdict = z.object({
       decidedByStep: z.string().nullable(),
       latencyMs: z.number(),
       mismatches: z.array(z.object({ claim: z.string(), source_sentence: z.string() })),
+    })
+    .optional(),
+  /** Control graph's recommendation after this tick, and what buyer code applied (it can only tighten). */
+  control: z
+    .object({
+      graphId: z.string(),
+      runId: z.string().nullable(),
+      recommended: z.enum(["release", "pause", "block_seller"]).nullable(),
+      applied: z.enum(["release", "pause", "block_seller"]),
+      risk: z.string().nullable(),
+      reason: z.string(),
+      latencyMs: z.number(),
     })
     .optional(),
 });

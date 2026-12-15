@@ -1,0 +1,45 @@
+{
+  "capturedAt": "2026-12-15T01:07:15.520Z",
+  "graphId": "gr_148284516829a433",
+  "request": {
+    "model": "gr_148284516829a433",
+    "instructions": "{\"takenAt\":\"2026-12-15T01:07:11.929Z\",\"seller\":{\"healthOk\":true,\"healthLatencyMs\":412,\"network\":\"eip155:2368\",\"asset\":\"0x00896b48a72646391502c034d7147ab13414c966\",\"pricePerTick\":\"0.001\"},\"windowMinutes\":60,\"sessions\":{\"started\":2,\"done\":0,\"paused\":2,\"review\":0,\"error\":0},\"ticks\":{\"paid\":5,\"pass\":3,\"fail\":2,\"unsure\":0,\"latenciesMs\":[6100,7400,5900,8800,6400]},\"spend\":{\"spent\":\"0.005\",\"cap\":\"0.01\"},\"graphs\":{\"runs\":9,\"errors\":0,\"lastError\":\"\"},\"sla\":{\"maxHealthLatencyMs\":2000,\"maxTickP95Ms\":12000,\"maxFailRate\":0.25}}"
+  },
+  "status": 200,
+  "runId": "9613b915-5574-4b84-8eec-916271156e9c",
+  "latencyMs": 3518,
+  "body": {
+    "id": "resp_9613b915-5574-4b84-8eec-916271156e9c",
+    "object": "response",
+    "created_at": 1797296834,
+    "model": "gr_148284516829a433",
+    "status": "completed",
+    "output": [
+      {
+        "type": "message",
+        "id": "msg_9613b915-5574-4b84-8eec-916271156e9c",
+        "role": "assistant",
+        "status": "completed",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"tick_p50_ms\":6400,\"tick_p95_ms\":8800,\"fail_rate\":0.4,\"graph_error_rate\":0,\"spend_ok\":true,\"status\":\"degraded\",\"breaches\":[\"high_fail_rate\"],\"alerts\":[\"high_fail_rate breached: fail_rate is 0.4, exceeding the maxFailRate of 0.25.\"],\"summary\":\"As of 2026-12-15T01:07:11.929Z over the last 60 minutes (sessions started: 2, done: 0, paused: 2, review: 0, error: 0), Pawlr is in a degraded state.\",\"steps_run\":[\"metrics\",\"status\",\"alert_text\",\"assemble_response\"]}",
+            "annotations": []
+          }
+        ]
+      }
+    ],
+    "output_text": "{\"tick_p50_ms\":6400,\"tick_p95_ms\":8800,\"fail_rate\":0.4,\"graph_error_rate\":0,\"spend_ok\":true,\"status\":\"degraded\",\"breaches\":[\"high_fail_rate\"],\"alerts\":[\"high_fail_rate breached: fail_rate is 0.4, exceeding the maxFailRate of 0.25.\"],\"summary\":\"As of 2026-12-15T01:07:11.929Z over the last 60 minutes (sessions started: 2, done: 0, paused: 2, review: 0, error: 0), Pawlr is in a degraded state.\",\"steps_run\":[\"metrics\",\"status\",\"alert_text\",\"assemble_response\"]}",
+    "usage": {
+      "input_tokens": 539,
+      "output_tokens": 98,
+      "total_tokens": 637,
+      "input_tokens_details": {
+        "cached_tokens": 0
+      },
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    }
+  }
+}

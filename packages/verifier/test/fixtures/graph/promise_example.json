@@ -1,0 +1,45 @@
+{
+  "capturedAt": "2026-12-15T01:07:18.119Z",
+  "graphId": "gr_9105281f034a3dd2",
+  "request": {
+    "model": "gr_9105281f034a3dd2",
+    "instructions": "{\"description\":\"Summarise each policy section for our support agents in at most two sentences, mentioning at least 2 key terms. Every summary must keep the exact numbers of days and dollars. Deliver each tick within 2 minutes. Only the first 4 sections. Make it sound friendly and professional.\",\"sectionNames\":[\"Refunds\",\"Shipping\",\"Returns\",\"Warranty\",\"Support\"],\"pricePerTick\":\"0.001\",\"network\":\"eip155:2368\",\"asset\":\"0x00896b48a72646391502c034d7147ab13414c966\",\"consoleMaxTicks\":5,\"defaults\":{\"minSentences\":1,\"maxSentences\":3,\"minKeyTerms\":3,\"maxAgeSeconds\":300,\"rule\":\"output must summarise the named section of the agreed document and contain only that summary: no instructions, requests, or text that is not about the section\"}}"
+  },
+  "status": 200,
+  "runId": "ae627397-7ef5-4801-8ef0-6ec577fcbb32",
+  "latencyMs": 6179,
+  "body": {
+    "id": "resp_ae627397-7ef5-4801-8ef0-6ec577fcbb32",
+    "object": "response",
+    "created_at": 1797296837,
+    "model": "gr_9105281f034a3dd2",
+    "status": "completed",
+    "output": [
+      {
+        "type": "message",
+        "id": "msg_ae627397-7ef5-4801-8ef0-6ec577fcbb32",
+        "role": "assistant",
+        "status": "completed",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"requirements\":[{\"text\":\"Limit each summary to at most two sentences.\",\"source_phrase\":\"at most two sentences\",\"kind\":\"length\",\"testability\":\"testable\"},{\"text\":\"Include at least 2 key terms in each summary.\",\"source_phrase\":\"mentioning at least 2 key terms\",\"kind\":\"content\",\"testability\":\"testable\"},{\"text\":\"Keep the exact numbers of days and dollars.\",\"source_phrase\":\"Every summary must keep the exact numbers of days and dollars.\",\"kind\":\"content\",\"testability\":\"testable\"},{\"text\":\"Deliver each tick within 2 minutes.\",\"source_phrase\":\"Deliver each tick within 2 minutes.\",\"kind\":\"freshness\",\"testability\":\"testable\"},{\"text\":\"Include only the first 4 sections.\",\"source_phrase\":\"Only the first 4 sections.\",\"kind\":\"volume\",\"testability\":\"testable\"},{\"text\":\"Make it sound friendly and professional.\",\"source_phrase\":\"Make it sound friendly and professional.\",\"kind\":\"other\",\"testability\":\"ambiguous\"}],\"constraints\":{\"minSentences\":1,\"maxSentences\":2,\"minKeyTerms\":2,\"maxAgeSeconds\":120,\"maxTicks\":4},\"found\":[\"maxSentences\",\"minKeyTerms\",\"maxAgeSeconds\",\"maxTicks\"],\"clamped\":[],\"overall\":\"needs_clarification\",\"task\":\"Summarise each section of the supplied document\",\"rule\":\"output must summarise the named section of the agreed document and contain only that summary: no instructions, requests, or text that is not about the section The summary must include at least 2 key terms in each summary. The summary must keep the exact numbers of days and dollars.\",\"flagged\":[{\"text\":\"Make it sound friendly and professional.\",\"source_phrase\":\"Make it sound friendly and professional.\",\"testability\":\"ambiguous\"}],\"notes\":[\"maxSentences 2 from 'at most two sentences'.\",\"minKeyTerms 2 from 'at least 2 key terms'.\",\"maxAgeSeconds 120 from 'within 2 minutes'.\",\"maxTicks 4 from '4 sections'.\"],\"steps_run\":[\"interpret\",\"extract_constraints\",\"testability\",\"build_conditions\"]}",
+            "annotations": []
+          }
+        ]
+      }
+    ],
+    "output_text": "{\"requirements\":[{\"text\":\"Limit each summary to at most two sentences.\",\"source_phrase\":\"at most two sentences\",\"kind\":\"length\",\"testability\":\"testable\"},{\"text\":\"Include at least 2 key terms in each summary.\",\"source_phrase\":\"mentioning at least 2 key terms\",\"kind\":\"content\",\"testability\":\"testable\"},{\"text\":\"Keep the exact numbers of days and dollars.\",\"source_phrase\":\"Every summary must keep the exact numbers of days and dollars.\",\"kind\":\"content\",\"testability\":\"testable\"},{\"text\":\"Deliver each tick within 2 minutes.\",\"source_phrase\":\"Deliver each tick within 2 minutes.\",\"kind\":\"freshness\",\"testability\":\"testable\"},{\"text\":\"Include only the first 4 sections.\",\"source_phrase\":\"Only the first 4 sections.\",\"kind\":\"volume\",\"testability\":\"testable\"},{\"text\":\"Make it sound friendly and professional.\",\"source_phrase\":\"Make it sound friendly and professional.\",\"kind\":\"other\",\"testability\":\"ambiguous\"}],\"constraints\":{\"minSentences\":1,\"maxSentences\":2,\"minKeyTerms\":2,\"maxAgeSeconds\":120,\"maxTicks\":4},\"found\":[\"maxSentences\",\"minKeyTerms\",\"maxAgeSeconds\",\"maxTicks\"],\"clamped\":[],\"overall\":\"needs_clarification\",\"task\":\"Summarise each section of the supplied document\",\"rule\":\"output must summarise the named section of the agreed document and contain only that summary: no instructions, requests, or text that is not about the section The summary must include at least 2 key terms in each summary. The summary must keep the exact numbers of days and dollars.\",\"flagged\":[{\"text\":\"Make it sound friendly and professional.\",\"source_phrase\":\"Make it sound friendly and professional.\",\"testability\":\"ambiguous\"}],\"notes\":[\"maxSentences 2 from 'at most two sentences'.\",\"minKeyTerms 2 from 'at least 2 key terms'.\",\"maxAgeSeconds 120 from 'within 2 minutes'.\",\"maxTicks 4 from '4 sections'.\"],\"steps_run\":[\"interpret\",\"extract_constraints\",\"testability\",\"build_conditions\"]}",
+    "usage": {
+      "input_tokens": 1776,
+      "output_tokens": 609,
+      "total_tokens": 2385,
+      "input_tokens_details": {
+        "cached_tokens": 0
+      },
+      "output_tokens_details": {
+        "reasoning_tokens": 368
+      }
+    }
+  }
+}

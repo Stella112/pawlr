@@ -19,6 +19,8 @@ export interface ConsoleInfo {
   graph?: string | null;
   /** gr_ id of the Resolve graph, else null. */
   resolveGraph?: string | null;
+  /** gr_ ids of the Promise, Control, Watch and Learn graphs (null when not configured). */
+  shards?: { promise: string | null; control: string | null; watch: string | null; learn: string | null };
 }
 
 /** Public view of a session. Never includes secrets. */
@@ -36,6 +38,9 @@ function view(s: ConsoleSession) {
     refund: s.refund ?? null,
     disputes: s.disputes ?? {},
     resolves: s.resolves ?? {},
+    promise: s.promise ?? null,
+    controlPaused: s.controlPaused ?? null,
+    controlOverride: !!s.controlOverride,
     passport: s.passport ?? null,
     error: s.error ?? null,
   };
@@ -58,10 +63,13 @@ export function createConsoleApp(mgr: SessionManager, info: ConsoleInfo, passpor
   });
 
   app.post("/api/sessions", async (c) => {
-    const b = await c.req.json<{ markdown?: string; ticks?: number; failure?: { mode: string; fromTick: number } | null; password?: string }>();
-    const s = await mgr.draft(String(b.markdown ?? ""), Number(b.ticks ?? 5), b.failure ?? null, String(b.password ?? ""));
+    const b = await c.req.json<{ markdown?: string; ticks?: number; failure?: { mode: string; fromTick: number } | null; password?: string; description?: string }>();
+    const s = await mgr.draft(String(b.markdown ?? ""), Number(b.ticks ?? 5), b.failure ?? null, String(b.password ?? ""), String(b.description ?? ""));
     return c.json(view(s), 201);
   });
+  app.post("/api/sessions/:id/approve", async (c) => c.json(view(mgr.approve(c.req.param("id"), String((await c.req.json<{ conditionsHash?: string }>()).conditionsHash ?? "")))));
+  app.get("/api/watch", async (c) => c.json(await mgr.watch()));
+  app.post("/api/learn", async (c) => c.json(await mgr.learn()));
   app.post("/api/sessions/:id/start", async (c) => c.json(view(await mgr.start(c.req.param("id")))));
   app.get("/api/sessions/:id", (c) => {
     const s = mgr.get(c.req.param("id"));

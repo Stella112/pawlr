@@ -6,3 +6,4 @@ export * from "./run.js";
 export * from "./walletPayer.js";
 export * from "./recover.js";
 export * from "./passport.js";
+export * from "./history.js";

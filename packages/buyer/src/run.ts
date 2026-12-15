@@ -89,6 +89,11 @@ export interface RunEvents {
 export interface RunDeps {
   payer: Payer;
   verifier: VerifierDeps;
+  /**
+   * Control graph (Graph Sharding), consulted after every verdict. Its advice is applied only when
+   * it is stricter than buyer code's own decision: it can pause a passed tick, never release a failed one.
+   */
+  control?: (v: TickVerdict, history: TickVerdict[], spent: string) => Promise<NonNullable<TickVerdict["control"]> | null>;
   fetch?: typeof fetch;
   dataDir: string;
 }
@@ -247,10 +252,20 @@ export async function runTicks(
         deps.verifier,
       );
     }
+    if (deps.control) {
+      const spent = fromUnits(sumUnits(ledger.all().filter((e) => e.state === "paid" || e.state === "uncertain").length, conditions.pricePerTick, decimals), decimals);
+      const ctl = await deps.control(verdict, verdicts, spent).catch(() => null);
+      if (ctl) verdict = { ...verdict, control: ctl };
+    }
     ledger.update(n, { verdict });
     verdicts.push(verdict);
     events.onTick?.(verdict, parsed.success ? parsed.data : undefined);
     log(`tick ${n}: ${verdict.verdict.toUpperCase()} (${verdict.decidedBy}) ${verdict.reason}`);
+    if (verdict.verdict === "pass" && verdict.control && verdict.control.applied !== "release") {
+      stoppedBecause = `CONTROL ${verdict.control.applied === "block_seller" ? "blocked the seller" : "paused"} after tick ${n}: ${verdict.control.reason}`;
+      log(stoppedBecause);
+      break;
+    }
     if (verdict.verdict !== "pass") {
       stoppedBecause = verdict.verdict === "fail" ? `PAUSED at tick ${n}: ${verdict.reason}` : `IN REVIEW at tick ${n}: ${verdict.reason}`;
       break;

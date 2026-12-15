@@ -1,0 +1,45 @@
+{
+  "capturedAt": "2026-12-15T01:07:14.415Z",
+  "graphId": "gr_4c238d9e5a04828b",
+  "request": {
+    "model": "gr_4c238d9e5a04828b",
+    "instructions": "{\"tick\":2,\"maxTicks\":5,\"verdict\":\"pass\",\"decidedBy\":\"graph\",\"decidedByStep\":\"reconcile\",\"route\":\"standard\",\"mismatchCount\":0,\"checksFailed\":[],\"pricePerTick\":\"0.001\",\"spent\":\"0.002\",\"maxSpend\":\"0.005\",\"sessionFails\":0,\"sessionUnsure\":0,\"sessionOverturned\":0,\"consecutiveNonPass\":0,\"seller\":{\"recentTicks\":9,\"recentFails\":3,\"recentUnsure\":0},\"windowMinutes\":30,\"policy\":{\"riskHighRecentFails\":3,\"blockRecentFails\":5,\"maxConsecutiveNonPass\":1}}"
+  },
+  "status": 200,
+  "runId": "89bae3ea-863d-4fee-868b-a4f56ee9f0a4",
+  "latencyMs": 2414,
+  "body": {
+    "id": "resp_89bae3ea-863d-4fee-868b-a4f56ee9f0a4",
+    "object": "response",
+    "created_at": 1797296833,
+    "model": "gr_4c238d9e5a04828b",
+    "status": "completed",
+    "output": [
+      {
+        "type": "message",
+        "id": "msg_89bae3ea-863d-4fee-868b-a4f56ee9f0a4",
+        "role": "assistant",
+        "status": "completed",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"remaining_budget\":\"0.003\",\"budget_ok\":true,\"ticks_ok\":true,\"streak_ok\":true,\"seller_fail_rate\":0.33,\"policy_ok\":true,\"risk\":\"high\",\"action\":\"pause\",\"reason\":\"The verdict was pass, but 3 seller failures in the last 30 minutes meet the high-risk threshold of 3.\",\"tightens\":true,\"steps_run\":[\"policy_check\",\"risk_level\",\"recommend\"]}",
+            "annotations": []
+          }
+        ]
+      }
+    ],
+    "output_text": "{\"remaining_budget\":\"0.003\",\"budget_ok\":true,\"ticks_ok\":true,\"streak_ok\":true,\"seller_fail_rate\":0.33,\"policy_ok\":true,\"risk\":\"high\",\"action\":\"pause\",\"reason\":\"The verdict was pass, but 3 seller failures in the last 30 minutes meet the high-risk threshold of 3.\",\"tightens\":true,\"steps_run\":[\"policy_check\",\"risk_level\",\"recommend\"]}",
+    "usage": {
+      "input_tokens": 457,
+      "output_tokens": 38,
+      "total_tokens": 495,
+      "input_tokens_details": {
+        "cached_tokens": 0
+      },
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    }
+  }
+}

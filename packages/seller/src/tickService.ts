@@ -33,9 +33,11 @@ export function createTickService(opts: { store: Store; summarizer: Summarizer; 
   const inFlight = new Set<string>();
   const app = new Hono();
 
-  async function generate(mode: FailureMode | null, sections: { name: string; text: string }[], idx: number, maxAgeSeconds: number): Promise<Generated> {
+  async function generate(mode: FailureMode | null, sections: { name: string; text: string }[], idx: number, maxAgeSeconds: number, maxSentences = 3): Promise<Generated> {
     const section = sections[idx]!;
-    const honest = async () => summarizer.summarize(section.name, section.text);
+    // Honest work honours the agreed length: keep the first maxSentences sentences.
+    const fit = (t: string) => { const s = t.match(/[^.!?]+[.!?]+(\s|$)/g)?.map((x) => x.trim()) ?? []; return s.length > maxSentences ? s.slice(0, maxSentences).join(" ") : t; };
+    const honest = async () => fit(await summarizer.summarize(section.name, section.text));
     switch (mode) {
       case null:
         return { output: await honest(), timestampMs: now(), generatedFromSection: section.name };
@@ -85,7 +87,7 @@ export function createTickService(opts: { store: Store; summarizer: Summarizer; 
       const section = session.sections[idx]!;
       const sw = store.getFailure(sessionId);
       const mode = sw && tick >= sw.fromTick ? sw.mode : null;
-      const g = await generate(mode, session.sections, idx, session.conditions.presence.maxAgeSeconds);
+      const g = await generate(mode, session.sections, idx, session.conditions.presence.maxAgeSeconds, session.conditions.completion.maxSentences);
 
       const evidence: TickEvidence = createTickEvidence({ session, tick, sectionIndex: idx, output: g.output, timestampMs: g.timestampMs });
       store.appendTruth(sessionId, {

@@ -1,4 +1,5 @@
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,6 +20,7 @@ import {
   type Payer,
   type PayRequest,
   type PayResult,
+  sellerRecord,
 } from "../src/index.js";
 
 /**
@@ -82,7 +84,7 @@ async function world(opts: { maxTicks?: number; env?: Record<string, string>; fe
   const conditionsHash = await agreeSession(seller, conditions, sections, f);
   const payer = new SellerPayer(s.app);
   const dataDir = mkdtempSync(join(tmpdir(), "pawlr-buyer-test-"));
-  const go = () => runTicks({ seller, conditions, conditionsHash, sections, limits }, { payer, verifier: { serv: judge, sleep: async () => {} }, fetch: f, dataDir });
+  const go = (control?: Parameters<typeof runTicks>[1]["control"]) => runTicks({ seller, conditions, conditionsHash, sections, limits }, { payer, verifier: { serv: judge, sleep: async () => {} }, fetch: f, dataDir, control });
   return { s, payer, conditions, conditionsHash, dataDir, go };
 }
 
@@ -236,5 +238,30 @@ describe("KpassPayer output parsing (fake kpass binary prints the JSON)", () => 
   it("documented exit 7 (payment outcome pending) -> uncertain, never retried with a new key", async () => {
     const r = await runWith({ status: "error", error_code: "payment_outcome_pending", error: "pending", details: { tx_hash: "0xabc" } }, 7);
     expect(r).toMatchObject({ kind: "uncertain", txHash: "0xabc" });
+  });
+});
+
+describe("Control graph hook (tighten only)", () => {
+  const ctl = (applied: "release" | "pause" | "block_seller", recommended = applied) => ({ graphId: "gr_c", runId: "r", recommended, applied, risk: "high", reason: "seller failed 3 ticks recently", latencyMs: 1 });
+
+  it("a Control pause after a passed tick stops payments: no further tick is paid", async () => {
+    const w = await world();
+    const res = await w.go(async (v) => (v.tick === 2 ? ctl("pause") : ctl("release")));
+    expect(res.receipt.ticksPaid).toBe(2);
+    expect(res.stoppedBecause).toMatch(/^CONTROL paused after tick 2/);
+    expect(res.receipt.ticks[1]!.control?.applied).toBe("pause");
+  });
+
+  it("Control release on every tick changes nothing; a Control error never stops or pays extra", async () => {
+    const w = await world();
+    const res = await w.go(async (v) => { if (v.tick === 3) throw new Error("graph down"); return ctl("release"); });
+    expect(res.receipt.ticksPaid).toBe(5);
+    expect(res.stoppedBecause).toBe("all ticks done");
+  });
+
+  it("verdict wins over Control: even sellerRecord counts only judged ticks", async () => {
+    const w = await world({ maxTicks: 2 });
+    await w.go();
+    expect(sellerRecord(w.dataDir, 30)).toEqual({ recentTicks: 2, recentFails: 0, recentUnsure: 0 });
   });
 });

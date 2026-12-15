@@ -32,6 +32,12 @@ const graph = graphFromEnv(process.env);
 // Resolve graph (Graph Sharding): builds the dispute case when Prove stops a session.
 const resolveId = env("PAWLR_RESOLVE_GRAPH_ID");
 const resolve = resolveId.startsWith("gr_") ? { transport: graphTransport(env("SERV_API_KEY")), graphId: resolveId } : undefined;
+// Promise, Control, Watch and Learn graphs (Graph Sharding); each is off unless its gr_ id is set.
+const shard = (k: string) => { const id = env(`PAWLR_${k}_GRAPH_ID`); return id.startsWith("gr_") ? { transport: graphTransport(env("SERV_API_KEY")), graphId: id } : undefined; };
+const promise = shard("PROMISE");
+const control = shard("CONTROL");
+const watch = shard("WATCH");
+const learn = shard("LEARN");
 
 // Kite Passport (on unless PASSPORT=off): the owner approves a spending session with a passkey and every run is held to it.
 const passport =
@@ -56,6 +62,10 @@ const mgr = new SessionManager({
   verifier: { onCost, screen, mode, graph },
   reppo,
   resolve,
+  promise,
+  control,
+  watch,
+  learn,
   onCost,
   limits,
   adminPassword,
@@ -76,6 +86,7 @@ const app = createConsoleApp(mgr, {
   dolphin: screen ? `${dolphinModel} (${mode} mode)` : null,
   graph: graph ? graph.graphId : null,
   resolveGraph: resolve ? resolve.graphId : null,
+  shards: { promise: promise?.graphId ?? null, control: control?.graphId ?? null, watch: watch?.graphId ?? null, learn: learn?.graphId ?? null },
 }, passport, adminPassword);
 const port = Number(env("CONSOLE_PORT", "8820"));
-serve({ fetch: app.fetch, port, hostname: env("CONSOLE_HOST", "127.0.0.1") }, (i) => console.log(`pawlr-console on :${i.port}/console (seller ${sellerUrl}, payer ${payerKind}, dolphin ${screen ? mode : "off"}, reppo ${reppo ? "on" : "off"}, verifier ${graph ? `graph ${graph.graphId}` : "local"}, resolve ${resolve ? resolve.graphId : "off"})`));
+serve({ fetch: app.fetch, port, hostname: env("CONSOLE_HOST", "127.0.0.1") }, (i) => console.log(`pawlr-console on :${i.port}/console (seller ${sellerUrl}, payer ${payerKind}, dolphin ${screen ? mode : "off"}, reppo ${reppo ? "on" : "off"}, verifier ${graph ? `graph ${graph.graphId}` : "local"}, resolve ${resolve ? resolve.graphId : "off"}, promise ${promise?.graphId ?? "off"}, control ${control?.graphId ?? "off"}, watch ${watch?.graphId ?? "off"}, learn ${learn?.graphId ?? "off"})`));

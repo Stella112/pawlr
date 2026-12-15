@@ -146,6 +146,11 @@ input[type=password]{font:inherit;color:inherit;background:#fff;border:1px solid
         <textarea id="doc"></textarea>
       </div>
     </div>
+    <div class="field" id="promiseField">
+      <span class="lbl">Describe what you want <span class="help">(optional: the Promise graph turns it into the rules)</span></span>
+      <p class="help">For example: “At most two sentences per section, keep every number of days and dollars, only the first 4 sections, each within 2 minutes.” Leave empty for the standard rules.</p>
+      <textarea id="promiseDesc" rows="3" maxlength="2000" style="min-height:70px"></textarea>
+    </div>
     <div class="field">
       <span class="lbl">How many ticks?</span>
       <div class="rangeout"><span class="big"><span id="tickN">5</span> ticks</span><span class="help" id="costLine"></span></div>
@@ -167,6 +172,7 @@ input[type=password]{font:inherit;color:inherit;background:#fff;border:1px solid
   <section class="step locked" id="s2">
     <div class="step-h"><span class="num">2</span><h2>Agree the rules</h2><span class="hint">Both sides sign off on this</span></div>
     <div id="rulesBox" class="hidden">
+      <div id="promiseOut" class="hidden statuscard" style="display:block"></div>
       <ul class="rules" id="rules"></ul>
       <div class="pp" id="ppBox">
         <div class="pp-h"><b>Kite Passport</b><span class="pill off" id="ppPill">checking…</span></div>
@@ -182,6 +188,7 @@ input[type=password]{font:inherit;color:inherit;background:#fff;border:1px solid
         <p class="help" style="margin-top:8px">Fingerprint (SHA-256): <span class="mono" id="condHash"></span></p>
         <pre id="condJson"></pre>
       </details>
+      <div class="actions hidden" id="approveRow"><button class="btn sec" id="approveBtn">I approve these rules (buyer)</button><span class="help" id="approveNote">The seller approves the same fingerprint when the session starts. Nothing is paid before both approve.</span></div>
       <div class="actions"><button class="btn" id="startBtn">Agree and start paying</button><span class="err" id="startErr"></span></div>
     </div>
   </section>
@@ -200,7 +207,7 @@ input[type=password]{font:inherit;color:inherit;background:#fff;border:1px solid
       </div>
       <div id="reviewBox" class="hidden statuscard st-warn" style="display:block">
         <h3>Your decision is needed on tick <span id="rvTick"></span></h3>
-        <p>The AI judge wasn't sure, so nothing more is paid until a person decides. (Admin only.)</p>
+        <p id="rvWhy">The AI judge wasn't sure, so nothing more is paid until a person decides. (Admin only.)</p>
         <div class="actions"><input type="password" id="rvPw" placeholder="Admin password" autocomplete="off"><button class="btn" id="rvApprove">It's fine, continue</button><button class="btn warn" id="rvReject">It's bad, stop</button></div>
         <span class="err" id="rvErr"></span>
       </div>
@@ -235,6 +242,13 @@ input[type=password]{font:inherit;color:inherit;background:#fff;border:1px solid
       </div>
     </div>
   </section>
+  <section class="step" id="sOps">
+    <div class="step-h"><span class="num">⚙</span><h2>Service health and learning</h2><span class="hint">Watch and Learn graphs</span></div>
+    <div class="actions"><button class="btn sec" id="watchBtn">Check service health (Watch)</button><button class="btn sec" id="learnBtn">Find weak checks (Learn)</button><span class="err" id="opsErr"></span></div>
+    <div id="watchOut" class="hidden statuscard" style="display:block"></div>
+    <div id="learnOut" class="hidden statuscard" style="display:block"></div>
+  </section>
+
 </main>
 
 <script>
@@ -321,24 +335,73 @@ $("failOn").onchange = () => $("simBox").classList.toggle("hidden", !$("failOn")
 $("draftBtn").onclick = async () => {
   $("draftErr").textContent = "";
   try {
-    draft = await api("/sessions", { markdown: $("doc").value, ticks: Number($("ticks").value), failure: $("failOn").checked ? { mode, fromTick: Number($("failFrom").value) } : null });
+    $("draftBtn").disabled = true; $("draftErr").textContent = $("promiseDesc").value.trim() ? "Promise graph is drafting the rules…" : "";
+    try { draft = await api("/sessions", { markdown: $("doc").value, ticks: Number($("ticks").value), failure: $("failOn").checked ? { mode, fromTick: Number($("failFrom").value) } : null, description: $("promiseDesc").value }); } finally { $("draftBtn").disabled = false; $("draftErr").textContent = ""; }
     const c = draft.conditions, n = c.maxTicks;
     const rules = [
       ["$", `You pay <b>${c.pricePerTick} ${sym()}</b> per tick, for at most <b>${n} ticks</b> (never more than <b>${c.maxSpend} ${sym()}</b> in total).`],
       ["→", `Payments go only to <span class="mono">${short(c.seller.payTo)}</span> on Kite testnet. Anything else is refused before paying.`],
       ["✓", `Each tick must be <b>fresh</b> (under ${c.presence.maxAgeSeconds} seconds old) and <b>untampered</b>.`],
-      ["✓", `Each tick must be <b>1 to 3 sentences</b> and use at least <b>3 key words</b> of its section.`],
+      ["✓", `Each tick must be <b>${c.completion.minSentences} to ${c.completion.maxSentences} sentences</b> and use at least <b>${c.completion.minKeyTerms} key words</b> of its section.`],
       ["✓", `Each tick must <b>summarise only its section</b>: no instructions, requests or unrelated text.`],
+      ...(draft.promise ? [["✓", `Agreed rule, word for word: “${esc(c.relevance.rule)}”`]] : []),
       ["!", `If a tick breaks the rules, Pawlr <b>stops paying</b>. If it's unclear, it <b>pauses for a person</b>.`],
     ];
     if (draft.failure) rules.push(["⚠", `<b>Simulated failure:</b> the seller will misbehave (“${MODES[draft.failure.mode]?.[0] || draft.failure.mode}”) from tick ${draft.failure.fromTick}.`]);
     $("rules").innerHTML = rules.map(([i, t]) => `<li><span class="ico">${i}</span><span>${t}</span></li>`).join("");
+    renderPromise();
     $("condHash").textContent = draft.conditionsHash;
     $("condJson").textContent = JSON.stringify(c, null, 2);
     $("s2").classList.remove("locked"); $("rulesBox").classList.remove("hidden"); loadPassport();
     $("s1").classList.add("done");
     $("s2").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (e) { $("draftErr").textContent = e.message; }
+};
+
+function renderPromise() {
+  const p = draft.promise;
+  $("promiseOut").classList.toggle("hidden", !p); $("approveRow").classList.toggle("hidden", !p);
+  if (!p) return;
+  const d = p.draft, call = d.call;
+  const approved = p.buyerApprovedHash === draft.conditionsHash;
+  $("approveBtn").disabled = approved; $("approveBtn").textContent = approved ? "✓ Buyer approved" : "I approve these rules (buyer)";
+  $("promiseOut").innerHTML = !call.ok ? `<h3>Promise graph gave no answer</h3><p class="help">${esc(call.error || "")}. The standard rules are shown; approve them or go back.</p>` : `
+    <h3>Rules drafted from your words (Promise graph)</h3>
+    <p class="help">Graph <span class="mono">${esc(call.graphId)}</span> · run <span class="mono">${esc(call.runId || "-")}</span> · ${(call.latencyMs / 1000).toFixed(1)} s. Every rule below points to the words you wrote.</p>
+    ${d.requirements.map((r) => `<div class="why">${r.testability === "testable" ? "✓" : "?"} ${esc(r.text)} <span class="help">from “${esc(r.source_phrase)}” · ${esc(r.kind)}</span></div>`).join("")}
+    ${d.flagged.length ? `<div class="label">Can't be checked automatically (not in the rules; decide yourself)</div>${d.flagged.map((f) => `<div class="why">⚠ ${esc(f.text)} <span class="help">${esc(f.testability)}: “${esc(f.source_phrase)}”</span></div>`).join("")}` : ""}
+    ${d.notes.length ? `<p class="help">${d.notes.map(esc).join(" ")}</p>` : ""}
+    ${d.corrections.length ? `<p class="help">Code corrected: ${d.corrections.map(esc).join("; ")}</p>` : ""}`;
+}
+$("approveBtn").onclick = async () => {
+  try { draft = await api(`/sessions/${draft.id}/approve`, { conditionsHash: draft.conditionsHash }); renderPromise(); } catch (e) { $("startErr").textContent = e.message; }
+};
+
+$("watchBtn").onclick = async () => {
+  $("opsErr").textContent = ""; $("watchBtn").disabled = true;
+  try {
+    const w = await api("/watch");
+    const g = w.data;
+    $("watchOut").classList.remove("hidden");
+    $("watchOut").innerHTML = `<h3>Service ${esc(w.status)} ${w.status === "ok" ? "✓" : "⚠"}</h3>
+      <p class="help">Watch graph <span class="mono">${esc(w.graphId)}</span> · run <span class="mono">${esc(w.runId || "-")}</span>${w.ok ? "" : ` · graph error: ${esc(w.error || "")}`} · code's own status: <b>${esc(w.code.status)}</b>${w.agrees === false ? " (graph disagreed; code's status is shown)" : ""}</p>
+      ${g ? `<p>${esc(g.summary)}</p>${g.alerts.map((a) => `<div class="why">⚠ ${esc(a)}</div>`).join("")}` : ""}
+      <p class="help">Last ${w.snapshot.windowMinutes} min: ${w.snapshot.sessions.started} session(s), ${w.snapshot.ticks.paid} tick(s) paid (${w.snapshot.ticks.fail} bad, ${w.snapshot.ticks.unsure} unclear), seller health ${w.snapshot.seller.healthOk ? `${w.snapshot.seller.healthLatencyMs} ms` : "down"}, spent ${esc(w.snapshot.spend.spent)} ${sym()}.</p>`;
+  } catch (e) { $("opsErr").textContent = e.message; } finally { $("watchBtn").disabled = false; }
+};
+$("learnBtn").onclick = async () => {
+  $("opsErr").textContent = "Learn graph is reading the recent verdicts…"; $("learnBtn").disabled = true;
+  try {
+    const l = await api("/learn", {});
+    const g = l.data;
+    $("opsErr").textContent = "";
+    $("learnOut").classList.remove("hidden");
+    $("learnOut").innerHTML = `<h3>Learn: ${g ? esc(g.finding.replace(/_/g, " ")) : "no answer"}${g && g.focus_step ? ` in <span class="mono">${esc(g.focus_step)}</span>` : ""}</h3>
+      <p class="help">Learn graph <span class="mono">${esc(l.graphId)}</span> · run <span class="mono">${esc(l.runId || "-")}</span> · ${l.records} recent verdict(s) read${l.ok ? "" : ` · graph error: ${esc(l.error || "")}`}. Proposals are never applied automatically.</p>
+      ${g ? g.step_stats.map((x) => `<span class="ck ${x.overturned ? "n" : "u"}">${esc(x.step)}: ${x.flagged} flagged, ${x.overturned} overturned</span>`).join(" ") : ""}
+      ${l.proposals.map((p) => `<div class="why"><b>${esc(p.title)}</b><br>${esc(p.problem)}<br><span class="help">Example: “${esc(p.example_claim)}” · evidence ${p.evidence_ids.map(esc).join(", ")}</span><br><span class="help">Proposed change: ${esc(p.change)}</span></div>`).join("")}
+      ${l.dropped.length ? `<p class="help">Code dropped: ${l.dropped.map(esc).join("; ")}</p>` : ""}`;
+  } catch (e) { $("opsErr").textContent = e.message; } finally { $("learnBtn").disabled = false; }
 };
 
 $("startBtn").onclick = async () => {
@@ -417,14 +480,16 @@ function render() {
       <div class="label">Why</div><div class="why">${esc(v.reason.replace(/^(Presence|Integrity|Completion): /, ""))}</div>
       <div class="checks">${checks}</div>
       ${v.graph ? `<div class="label">Graph execution (OpenServ Graph Sharding)</div><p class="help">Prove graph <span class="mono">${esc(v.graph.graphId)}</span> · run <span class="mono">${esc(v.graph.runId || "-")}</span> · route ${esc(v.graph.route || "-")} · decided by <b>${esc(v.graph.decidedByStep || "-")}</b> · ${(v.graph.latencyMs / 1000).toFixed(1)} s. Per-step input, output, time and cost are in the OpenServ console's Runs panel for this run.</p>${graphSteps(v.graph.stepsRun, PROVE_STEPS, v.graph.decidedByStep)}${(v.graph.mismatches || []).map((m) => `<div class="why">✗ “${esc(m.claim)}” vs the source: “${esc(m.source_sentence)}”</div>`).join("")}` : ""}
+      ${v.control ? `<div class="label">Control graph (payment policy)</div><p class="help">Run <span class="mono">${esc(v.control.runId || "-")}</span> · risk <b>${esc(v.control.risk || "-")}</b> · recommended <b>${esc(v.control.recommended || "nothing")}</b> · applied <b>${esc(v.control.applied)}</b>${v.control.applied !== "release" && v.verdict === "pass" ? " (stricter than the verdict, so it was applied)" : ""}. ${esc(v.control.reason)}</p>` : ""}
       ${v.payment.txHash ? `<p class="help"><a href="api/sessions/${esc(s.id)}/receipts/${t.tick}" target="_blank" rel="noopener">Proof-of-delivery receipt (JSON, not signed) ↗</a></p>` : ""}
       <details class="tech"><summary>Technical details</summary><pre>${esc(JSON.stringify({ decidedBy: v.decidedBy, promptVersion: v.promptVersion, latencyMs: v.latencyMs, servUsd: v.cost?.servUsd, txHash: v.payment.txHash, checks: v.checks }, null, 2))}</pre></details>
     </div>`;
   }).join("") + (ended && s.ticks.length < n ? `<div class="never">Ticks ${s.ticks.length + 1}–${n} were <b>never paid</b>. Pawlr stopped before spending any more.</div>` : "");
 
-  const rv = s.status === "review" ? s.ticks.find((t) => t.verdict.verdict === "unsure") : null;
+  const rv = s.status === "review" ? (s.controlPaused ? { tick: s.controlPaused.tick } : s.ticks.find((t) => t.verdict.verdict === "unsure")) : null;
   $("reviewBox").classList.toggle("hidden", !rv);
   if (rv) $("rvTick").textContent = rv.tick;
+  $("rvWhy").textContent = s.controlPaused ? `The tick passed, but the Control graph paused payments: ${s.controlPaused.reason} Approve to continue without Control for this session. (Admin only.)` : "The AI judge wasn't sure, so nothing more is paid until a person decides. (Admin only.)";
   const stopper = ["paused", "review"].includes(s.status) ? s.ticks[s.ticks.length - 1] : null;
   const canDispute = info.reppo && stopper && stopper.verdict.verdict !== "pass" && !(s.disputes || {})[stopper.tick];
   $("disputeBox").classList.toggle("hidden", !canDispute);

@@ -26,7 +26,7 @@ export type ScreenClient = (input: { conditions: DeliveryConditions; sectionName
 export interface CostEntry {
   at: string;
   provider: "serv" | "dolphin" | "reppo" | "graph";
-  purpose: "ruling" | "shadow" | "screen" | "dispute" | "claim";
+  purpose: "ruling" | "shadow" | "screen" | "dispute" | "claim" | "promise" | "control" | "watch" | "learn";
   model: string;
   latencyMs: number;
   promptTokens?: number;

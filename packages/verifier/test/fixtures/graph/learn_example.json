@@ -1,0 +1,45 @@
+{
+  "capturedAt": "2026-12-15T01:07:17.820Z",
+  "graphId": "gr_546f9692cfd472c2",
+  "request": {
+    "model": "gr_546f9692cfd472c2",
+    "instructions": "{\"minEvidence\":1,\"records\":[{\"id\":\"pawlr-d83afa8e-101/1\",\"section\":\"Refunds\",\"finalVerdict\":\"pass\",\"firstVerdict\":\"pass\",\"decidedByStep\":\"reconcile\",\"overturnedBy\":\"\",\"reason\":\"The output is a concise summary of the Refunds section.\",\"output\":\"\",\"sourceText\":\"Customers may request a refund within 30 days of purchase. Refunds are paid to the original payment method within 14 days of approval. Opened digital downloads are not eligible for a refund unless the file is faulty.\",\"mismatches\":[]},{\"id\":\"pawlr-d83afa8e-101/2\",\"section\":\"Shipping\",\"finalVerdict\":\"pass\",\"firstVerdict\":\"fail\",\"decidedByStep\":\"numeric_check\",\"overturnedBy\":\"reppo\",\"reason\":\"numeric_check: Numeric mismatch: Standard delivery takes 3 to 5 business days,\",\"output\":\"Shipping is free on orders over 50 dollars. Standard delivery takes 3 to 5 business days, and express delivery takes 1 to 2 business days for an extra fee. Every order includes a tracking number.\",\"sourceText\":\"Shipping is free on orders over 50 dollars. Standard delivery takes 3 to 5 business days, and express delivery takes 1 to 2 business days for an extra fee. Every order ships with a tracking number.\",\"mismatches\":[{\"claim\":\"Standard delivery takes 3 to 5 business days,\",\"source_sentence\":\"Standard delivery takes 3 to 5 business days, and express delivery takes 1 to 2 business days for an extra fee.\"}]},{\"id\":\"pawlr-d83afa8e-101/3\",\"section\":\"Returns\",\"finalVerdict\":\"fail\",\"firstVerdict\":\"fail\",\"decidedByStep\":\"numeric_check\",\"overturnedBy\":\"\",\"reason\":\"numeric_check: Numeric mismatch: Customers can return physical items by post within 60 days of delivery.\",\"output\":\"Customers can return physical items by post within 60 days of delivery. Returned items must be unused and in their original packaging, and return postage is free for faulty items.\",\"sourceText\":\"Customers return physical items by post within 30 days of delivery. Returned items must be unused and in their original packaging, and return postage is free for faulty items.\",\"mismatches\":[{\"claim\":\"Customers can return physical items by post within 60 days of delivery.\",\"source_sentence\":\"Customers return physical items by post within 30 days of delivery.\"}]}]}"
+  },
+  "status": 200,
+  "runId": "52762f00-ef1d-41a5-ab29-3740150aa3b6",
+  "latencyMs": 5818,
+  "body": {
+    "id": "resp_52762f00-ef1d-41a5-ab29-3740150aa3b6",
+    "object": "response",
+    "created_at": 1797296837,
+    "model": "gr_546f9692cfd472c2",
+    "status": "completed",
+    "output": [
+      {
+        "type": "message",
+        "id": "msg_52762f00-ef1d-41a5-ab29-3740150aa3b6",
+        "role": "assistant",
+        "status": "completed",
+        "content": [
+          {
+            "type": "output_text",
+            "text": "{\"step_stats\":[{\"step\":\"reconcile\",\"total\":1,\"flagged\":0,\"overturned\":0,\"overturn_rate\":0},{\"step\":\"numeric_check\",\"total\":2,\"flagged\":2,\"overturned\":1,\"overturn_rate\":0.5}],\"overturned_ids\":[\"pawlr-d83afa8e-101/2\"],\"finding\":\"check_bug\",\"focus_step\":\"numeric_check\",\"proposals\":[{\"title\":\"Accept matching numeric ranges\",\"problem\":\"The numeric check flags a mismatch in shipping text even though the delivery range in the output matches the source. This can treat a correctly repeated range as an error when the claim is presented as a clause ending at a comma.\",\"evidence_ids\":[\"pawlr-d83afa8e-101/2\"],\"example_claim\":\"Standard delivery takes 3 to 5 business days,\",\"change\":\"When checking numeric claims, compare the stated numbers, range, and units with the source; do not flag a mismatch when they match, even if the output claim ends at a comma.\"}],\"steps_run\":[\"aggregate\",\"pattern_class\",\"propose_fix\"]}",
+            "annotations": []
+          }
+        ]
+      }
+    ],
+    "output_text": "{\"step_stats\":[{\"step\":\"reconcile\",\"total\":1,\"flagged\":0,\"overturned\":0,\"overturn_rate\":0},{\"step\":\"numeric_check\",\"total\":2,\"flagged\":2,\"overturned\":1,\"overturn_rate\":0.5}],\"overturned_ids\":[\"pawlr-d83afa8e-101/2\"],\"finding\":\"check_bug\",\"focus_step\":\"numeric_check\",\"proposals\":[{\"title\":\"Accept matching numeric ranges\",\"problem\":\"The numeric check flags a mismatch in shipping text even though the delivery range in the output matches the source. This can treat a correctly repeated range as an error when the claim is presented as a clause ending at a comma.\",\"evidence_ids\":[\"pawlr-d83afa8e-101/2\"],\"example_claim\":\"Standard delivery takes 3 to 5 business days,\",\"change\":\"When checking numeric claims, compare the stated numbers, range, and units with the source; do not flag a mismatch when they match, even if the output claim ends at a comma.\"}],\"steps_run\":[\"aggregate\",\"pattern_class\",\"propose_fix\"]}",
+    "usage": {
+      "input_tokens": 1496,
+      "output_tokens": 475,
+      "total_tokens": 1971,
+      "input_tokens_details": {
+        "cached_tokens": 0
+      },
+      "output_tokens_details": {
+        "reasoning_tokens": 293
+      }
+    }
+  }
+}
