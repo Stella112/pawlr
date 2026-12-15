@@ -39,3 +39,45 @@ Proof-of-delivery receipts (JSON, marked `signed: false`): [tick 2](receipts/paw
 
 Net effect: Graph A's false reject cost a pause and one Reppo evaluation, not money. Graph B made the case, Reppo overturned it, and the real wrong number was still caught one tick later. The buyer paid for 3 ticks; 1 was bad (0.001 pUSD), and ticks 4–5 were never paid.
 Receipts checked with `eth_getTransactionReceipt` on `https://rpc-testnet.gokite.ai` (blocks 0x15078e1, 0x15078e2, 0x15078e3).
+
+## Session `pawlr-16f6970b-81d`: Promise (2026-12-15, Promise `gr_9105281f034a3dd2`)
+
+The buyer typed: "Summarise each policy section for our support agents in at most two sentences. Every summary must keep the exact numbers of days and dollars. Deliver each tick within 2 minutes. Only the first 3 sections. Make it sound friendly."
+
+- **Promise run `52737fe6-56fa-402e-99ed-972d5e5c6693`.** Five requirements, each tied to the buyer's exact words. It produced conditions with 1 to 2 sentences, freshness 120 s, 3 ticks and a cap of 0.003 pUSD. The rule gained "The summary must keep the exact numbers of days and dollars." "Make it sound friendly." was **flagged as ambiguous** and left out of the rules. Code made no corrections.
+- **Starting before approval was refused:** "approve the drafted conditions first (Promise: both parties approve before any payment)".
+- **The buyer approved** conditionsHash `23d8fc78…60c12dba`. At start, **the seller approved the same hash** (seller `/sessions` returned it). Only then was tick 1 paid.
+- **Tick 1 (Refunds):** Prove `e72ea928-ac7e-4d82-bafa-18226c19ed13`, deep route, **fail** by claim_verification. Payment [0x51e5b6ca…d275d7](https://testnet.kitescan.ai/tx/0x51e5b6caed09d94f4c94e9dd16f353f6f0df5147ad8c900b89be43b640d275d7), status 1.
+  - The seller trimmed its summary to the agreed 2 sentences, and the output says "Approved refunds are paid to the original payment method within 14 days." The source says "within 14 days **of approval**".
+  - This is a strict call, and arguably a false reject. The same sentence passed on the standard route in the next honest session.
+  - Control (run `16431967-51da-4eb8-9727-0863d5451e52`) agreed with the pause. Resolve built the case automatically.
+
+## Control pauses a passed tick (2026-12-15, Control `gr_4c238d9e5a04828b`)
+
+Two one-tick sessions with a SIMULATED `junk` failure gave the seller its 2nd and 3rd failed ticks within 30 minutes:
+- `pawlr-04d96e9f-a3c`: tx [0xfa22a0b8…7f0a4](https://testnet.kitescan.ai/tx/0xfa22a0b82afca26ee83893dbbac2687cb27384e7e9e36d476a7a5d3cedd8f0a4); Control `f475144a-c3ed-495f-bbf2-780b04d8cd8b`.
+- `pawlr-9fb25eea-001`: tx [0x9bb30b95…97b8b](https://testnet.kitescan.ai/tx/0x9bb30b9537b361a95b27cb0a48b29d38e2dd2b921b9c3129fd39777e71497b8b); Control `adddd655-4e51-4331-8835-47771a1ba17c`.
+
+Both failed by code (completion), and Control agreed with each pause.
+
+Then an **honest** session, `pawlr-ffa281c6-cfa` (3 ticks):
+
+| Tick | Prove | Control | Payment |
+|---|---|---|---|
+| 1 Refunds | `d979324d-64fe-44b7-9a5e-04ac8172927f`: **pass** (reconcile) | `310df3f6-dfd8-4f24-bca6-ef8f29984641`: risk **high**, recommends **pause**, applied **pause** | [0x6ef63301…d5fc7](https://testnet.kitescan.ai/tx/0x6ef63301f731017b328e1b03ad90101304099370854428b3f0ac64b5f64d5fc7), status 1 |
+| 2–3 | not run | | **never paid** |
+
+Control's reason: "The verdict was pass, but 3 seller failures in the last 30 minutes meet the high-risk threshold of 3." Buyer code applied the pause, because it is stricter than the verdict. The session went to review: an admin can approve to continue without Control for that session. The seller record comes from Pawlr's own ledgers, not from the seller.
+
+## Watch and Learn on the live console (2026-12-15)
+
+- **Watch `gr_148284516829a433`**, run `26ce87da-9855-401a-9fa0-2ad462ea10a3`, 1.1 s.
+  - Snapshot of the last 60 minutes, measured by code: 4 sessions, 4 ticks paid (1 pass, 3 fail), seller health 30 ms, 0.004 of 0.008 pUSD spent, 4 graph runs with 0 errors.
+  - Status **degraded**. Alert: "fail_rate is 0.75 which exceeds maxFailRate of 0.5". Code's own status on the same snapshot was the same (`agrees: true`).
+- **Learn `gr_546f9692cfd472c2`**, run `945302b2-d21a-48f7-b847-b6e5f351f0dd`, 3.4 s, 2961 tokens, over the 10 graph-verified ticks in the ledgers.
+  - Proposal: "Preserve return-window numbers", citing `pawlr-d83afa8e-101/3` and `pawlr-bff23b08-001/3` (the seller's "30 days → 60 days" change in two sessions). Both are real records, and code dropped nothing.
+  - **The graph named the wrong step.** It said seller_pattern in numeric_check; code's own count from the same records says seller_pattern in completion_check (2 junk failures, none overturned). The dashboard shows code's finding and notes the disagreement.
+  - An earlier run on the full ledger, `e45ad3b4-75b2-4b08-b6c8-3abe33ba1c9d`, included pre-graph records, which are now excluded.
+  - The probe run `52762f00-ef1d-41a5-ab29-3740150aa3b6`, on the Shipping, Refunds and Returns records, found the **numeric_check range bug** ("3 to 5 business days") and proposed a rule change. Code agreed (check_bug, numeric_check).
+
+Receipts for the four new payments were checked on `https://rpc-testnet.gokite.ai` (blocks 0x15078e6 to 0x15078e9).
