@@ -9,11 +9,45 @@ Pawlr pays a service one tick at a time, checks each delivery against conditions
 - Landing page: **https://pawlr.vercel.app** (what Pawlr is, in plain language)
 - Demo video (2:28): _link added at submission_
 - Built for the OpenServ SERV Hackathon Edition 02, **Kite track**, with **SERV Reasoning** (required in every track) as the judge.
-- Tests: `pnpm test` runs **128 tests**, all passing.
+- **Graph Sharding expansion (Hackathon 02 Expansion Round):** six graphs on OpenServ Graph Sharding (Prove, Resolve, Promise, Control, Watch, Learn), all built and run live. See [below](#graph-sharding-six-graphs-all-built) and [docs/graph-sharding.md](docs/graph-sharding.md).
+- Tests: `pnpm test` runs **167 tests** (3 more are skipped unless a local chain is running), all passing.
 
 Every tick is a **real x402 payment settled on-chain on Kite testnet**, with a transaction you can open on [testnet.kitescan.ai](https://testnet.kitescan.ai). Failures in the demo are staged with the seller's failure switch and labelled as such.
 
 ---
+
+## Graph Sharding: six graphs, all built
+
+Pawlr's trust layer runs as **six graphs on OpenServ Graph Sharding**. Each graph mixes code steps (SCRIPT), Jev routing (DECISION) and model steps (AGENT) with a model pinned per step. **Only deterministic buyer code authorizes a payment.** Every graph answer is re-checked by code, and a graph error never releases money.
+
+```mermaid
+flowchart LR
+  B[Buyer's words] --> P[C. Promise<br/>conditions from the buyer's words]
+  P -->|buyer approves hash, seller approves same hash| T[Pay one tick<br/>x402 on Kite]
+  T --> V[A. Prove<br/>9 steps: scripts, agents, Jev]
+  V --> C[D. Control<br/>release / pause / block<br/>tighten only]
+  C -->|release| T
+  C -->|pause| R[B. Resolve<br/>dispute case]
+  V -->|fail or unsure| R
+  R --> RP[Reppo<br/>independent ruling]
+  RP -->|ship| T
+  V -.-> W[E. Watch<br/>service health]
+  V -.-> L[F. Learn<br/>which check is wrong]
+```
+
+| Graph | What it does | Model pins | Built evidence (run IDs) |
+|---|---|---|---|
+| **A. Prove** `gr_01dc5f9b3b213cb7` | Is this tick's delivery correct? Integrity, completion, injection, claims, relevance, numbers, routing, deep claim check, reconcile | Nano, Nano, Mini, Mini; 4 scripts; Jev | Benchmark: **0/45** plausible-wrong ticks accepted ([docs/benchmark-graph.md](docs/benchmark-graph.md)). Live: wrong number caught by `numeric_check`, run `b28dda6f-7ab7-4557-9027-1bb6c4c49912` |
+| **B. Resolve** `gr_904cf6eb71e5eb8f` | Turns a failed or held tick into a dispute case for Reppo; code recomputes the amount | Mini; 4 scripts; Jev | Live handoff `f2fde463-30fe-489c-be61-2f92da1703e0`; Reppo ruled ship 100 and the session resumed |
+| **C. Promise** `gr_9105281f034a3dd2` | Turns the buyer's plain words into testable conditions; flags what it can't test | Mini, Nano; 2 scripts; Jev | Live `52737fe6-56fa-402e-99ed-972d5e5c6693`: both parties approved the same hash before payment |
+| **D. Control** `gr_4c238d9e5a04828b` | After every verdict: release, pause or block the seller. Can only tighten | 2 scripts; Jev | Live `310df3f6-dfd8-4f24-bca6-ef8f29984641`: paused a **passed** tick after 3 seller failures; ticks 2–3 never paid |
+| **E. Watch** `gr_148284516829a433` | Seller health, latency, failure rate, spend, graph errors; alerts | Nano; 2 scripts; Jev | Live `26ce87da-9855-401a-9fa0-2ad462ea10a3`: degraded, failure rate 0.75; code agreed |
+| **F. Learn** `gr_546f9692cfd472c2` | Finds checks that get overturned and proposes fixes with evidence; never applied automatically | Mini; 1 script; Jev | Probe `52762f00-ef1d-41a5-ab29-3740150aa3b6` found Prove's number-range bug; live `945302b2-d21a-48f7-b847-b6e5f351f0dd` |
+
+Every run above is in [docs/graph-live-runs.md](docs/graph-live-runs.md), with Kite testnet transaction links. Honest limits:
+- Prove v2 misreads number ranges ("3 to 5 days"). Resolve and Reppo recover from it and Learn found it, but it is not yet fixed in the graph.
+- Graph steps run in sequence, because parallel branches are not documented.
+- The delivery receipt is not signed.
 
 ## How it works
 
@@ -167,7 +201,7 @@ The demo seller is built on the same packages anyone can use:
 - PromptGuard is one layer, not a guarantee: on the same injection it refused in one live run and let it through in others (where the written rule and SERV's ruling caught it).
 - Reppo judges the delivered text only, so it cannot see code facts such as a stale timestamp; Pawlr keeps the code checks first. Reppo submissions appear on Reppo's public feed, so only send material that may be public. docs.reppo.ai still documents a removed endpoint; Pawlr follows eval.reppo.xyz/agents.md.
 - Economy mode trusts a Dolphin pass (with a code-checked quote) on its own; demo mode, the default, keeps a SERV ruling on every tick.
-- Graph Sharding is not used. The code-first, model-second split is Pawlr's own design.
+- Graph Sharding: Prove v2's numeric step misreads number ranges such as "3 to 5 days" (recovered by Resolve and Reppo; found by Learn; not yet fixed). Graph steps run in sequence. Graph runs report tokens but no cost, so per-run cost is not recorded in dollars.
 
 ## Licence
 

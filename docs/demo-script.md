@@ -48,4 +48,3 @@ Everything on screen is live, including on-chain settlement on Kite testnet. Onl
 - That Pawlr blocks payment for a bad tick before it is delivered (it pays, then judges).
 - That the token is pieUSD or real money (it is Pawlr Test USD, a testnet-only token).
 - That Reppo always agrees with Pawlr (4 of 6 in the benchmark; it cannot see timestamps), or that the SDK is on npm (it is in the repo).
-- That Pawlr uses Graph Sharding (it does not).
